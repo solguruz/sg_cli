@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:max_arch/app/app_settings.dart';
+import 'package:max_arch/core/constants/app_strings.dart';
 
 part 'locales/english.dart';
 
