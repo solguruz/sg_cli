@@ -15,3 +15,10 @@ class SelectCountryRoute extends AppRouteConfig<SelectCountryArguments> {
   @override
   String get routeName => Routes.selectCountry;
 }
+
+class HomeRoute extends AppRouteConfig<HomeArguments> {
+  const HomeRoute({super.arguments});
+
+  @override
+  String get routeName => Routes.home;
+}

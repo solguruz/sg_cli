@@ -8,11 +8,11 @@ class Reactor<T extends Reactive> extends StatefulWidget {
   const Reactor({
     super.key,
     required this.model,
-    required this.child,
+    required this.builder,
   });
 
   final T model;
-  final Widget child;
+  final Widget Function(BuildContext context) builder;
 
   @override
   State<Reactor<T>> createState() => _ReactorState<T>();
@@ -38,5 +38,5 @@ class _ReactorState<T extends Reactive> extends State<Reactor<T>> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => widget.builder(context);
 }

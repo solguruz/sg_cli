@@ -1,5 +1,6 @@
 import 'package:max_arch/presentation/widgets/reactor/reactor.dart';
 
+/// This is an example of a fake user model for using with the Reactor widget.
 class FakeUserModel with Reactive {
   @override
   final String? id;
