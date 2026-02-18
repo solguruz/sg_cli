@@ -33,6 +33,6 @@ void _showHelp() {
   print('    sg create dialog confirm_logout       # Create confirm_logout dialog');
   print('    sg create event submit_form in login  # Create submit_form event in login page');
   print('');
-  print('${ConsoleSymbols.document}Need more help? Check: https://github.com/vikaspsolguruz/sg_cli');
+  print('${ConsoleSymbols.document}Need more help? Check: https://github.com/solguruz/sg_cli');
   print('');
 }

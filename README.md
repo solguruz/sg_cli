@@ -3,7 +3,7 @@
 A powerful CLI tool for generating scalable Flutter applications with BLoC pattern, clean
 architecture, and production-ready features.
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)](https://github.com/vikaspsolguruz/sg_cli)
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)](https://github.com/solguruz/sg_cli)
 [![Flutter](https://img.shields.io/badge/Flutter-3.41.1+-02569B?logo=flutter)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.11.0+-0175C2?logo=dart)](https://dart.dev)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -61,13 +61,13 @@ architecture, and production-ready features.
 ### Git Activation
 
 ```bash
-dart pub global activate --source git https://github.com/vikaspsolguruz/sg_cli.git
+dart pub global activate --source git https://github.com/solguruz/sg_cli.git
 ```
 
 ### Local Activation (recommended for `sg init`)
 
 ```bash
-git clone https://github.com/vikaspsolguruz/sg_cli.git
+git clone https://github.com/solguruz/sg_cli.git
 cd sg_cli
 dart pub global activate --source path .
 ```
@@ -772,7 +772,7 @@ If you encounter template errors with git activation:
 
 ```bash
 # Clone and activate locally
-git clone https://github.com/vikaspsolguruz/sg_cli.git
+git clone https://github.com/solguruz/sg_cli.git
 cd sg_cli
 dart pub global activate --source path .
 
@@ -888,7 +888,7 @@ SOFTWARE.
 
 If you find this CLI tool helpful, please give us a star on GitHub!
 
-**Repository:** [github.com/vikaspsolguruz/sg_cli](https://github.com/vikaspsolguruz/sg_cli)
+**Repository:** [github.com/solguruz/sg_cli](https://github.com/solguruz/sg_cli)
 
 ---
 
