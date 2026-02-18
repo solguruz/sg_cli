@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<({ThemeMode themeMode, Locale locale})>(
       valueListenable: AppSettings.uiSettings,
-      builder: (context, uiSettings, _) {
+      builder: (_, uiSettings, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: AppState.rootNavigatorKey,

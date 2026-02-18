@@ -42,19 +42,22 @@ void _initProject() {
     // Step 5: Copy integration_test directory
     _copyIntegrationTests();
 
-    // Step 6: Setup Patrol native configuration
+    // Step 6: Copy docs directory
+    _copyDocs();
+
+    // Step 7: Setup Patrol native configuration
     _setupPatrolNative();
 
-    // Step 7: Replace package names in all .dart files
+    // Step 8: Replace package names in all .dart files
     _updatePackageReferences();
 
-    // Step 7: Replace pubspec.yaml with complete configuration
+    // Step 9: Replace pubspec.yaml with complete configuration
     _updatePubspecDependencies();
 
-    // Step 8: Copy other configuration files
+    // Step 10: Copy other configuration files
     _generateConfigFiles();
 
-    // Step 9: Run flutter pub get automatically
+    // Step 11: Run flutter pub get automatically
     _runPubGet();
 
     ConsoleLogger.blank();
@@ -94,6 +97,12 @@ void _deleteExistingFiles() {
   final integrationTestDir = Directory('integration_test');
   if (integrationTestDir.existsSync()) {
     integrationTestDir.deleteSync(recursive: true);
+  }
+
+  // Delete docs folder
+  final docsDir = Directory('docs');
+  if (docsDir.existsSync()) {
+    docsDir.deleteSync(recursive: true);
   }
 
   // Delete analysis_options.yaml
@@ -281,6 +290,35 @@ void _copyIntegrationTests() {
     }
   } else {
     ConsoleLogger.warning('Integration test directory not found in boilerplate');
+  }
+}
+
+void _copyDocs() {
+  ConsoleLogger.info('Copying documentation...');
+
+  final docsSource = Directory('${_getBoilerplatePath()}/docs');
+  final docsTarget = Directory('docs');
+
+  if (docsSource.existsSync()) {
+    _copyDirectory(docsSource, docsTarget);
+
+    final mdFiles = _findMarkdownFiles(docsTarget);
+    int filesUpdated = 0;
+
+    for (final file in mdFiles) {
+      final content = file.readAsStringSync();
+      final updatedContent = content.replaceAll('max_arch', _moduleName);
+
+      if (content != updatedContent) {
+        file.writeAsStringSync(updatedContent);
+        filesUpdated++;
+      }
+    }
+
+    if (filesUpdated > 0) {
+      ConsoleLogger.success('Updated project references in $filesUpdated doc files');
+    }
+    ConsoleLogger.success('Copied project documentation');
   }
 }
 

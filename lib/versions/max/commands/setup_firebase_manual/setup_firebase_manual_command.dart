@@ -1,6 +1,8 @@
 part of '../../max.dart';
 
 void _setupFirebase() {
+  ConsoleLogger.error('Sorry, This command is not available yet. Please use "sg setup_firebase" instead.');
+  return;
   print('');
   print('🔥 Setting up Firebase configurations...');
   print('');
@@ -39,13 +41,13 @@ void _setupFirebase() {
 void _setupFlavoredFirebase(String packageName, String projectName) {
   print('${ConsoleSymbols.rocket} Setting up flavor-based Firebase configuration...');
   print('');
-  
+
   // Add firebase_core dependency
   print('${ConsoleSymbols.package} Adding firebase_core dependency...');
   _addDependencyToPubspec('firebase_core', '^4.1.1');
   _runPubGet();
   print('');
-  
+
   // Generate firebase_options_*.dart files
   _generateFirebaseOptionsDartFiles(packageName);
 
@@ -145,13 +147,13 @@ void _setupFlavoredFirebase(String packageName, String projectName) {
 void _setupSingleFirebase(String packageName, String projectName) {
   print('${ConsoleSymbols.rocket} Setting up single Firebase configuration...');
   print('');
-  
+
   // Add firebase_core dependency
   print('${ConsoleSymbols.package} Adding firebase_core dependency...');
   _addDependencyToPubspec('firebase_core', '^4.1.1');
   _runPubGet();
   print('');
-  
+
   // Generate single firebase_options.dart file
   final firebaseOptionsFile = File('lib/firebase_options.dart');
 
