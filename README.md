@@ -3,8 +3,9 @@
 A powerful CLI tool for generating scalable Flutter applications with BLoC pattern, clean
 architecture, and production-ready features.
 
-[![Version](https://img.shields.io/badge/version-max-blue)](https://github.com/vikaspsolguruz/sg_cli)
-[![Flutter](https://img.shields.io/badge/Flutter-3.5.0+-02569B?logo=flutter)](https://flutter.dev)
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)](https://github.com/vikaspsolguruz/sg_cli)
+[![Flutter](https://img.shields.io/badge/Flutter-3.41.1+-02569B?logo=flutter)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.11.0+-0175C2?logo=dart)](https://dart.dev)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -27,14 +28,14 @@ architecture, and production-ready features.
 ### Complete Architecture Setup
 
 - **Max Architecture** - Production-ready folder structure
-- **BLoC Pattern** - State management with bloc pattern
-- **Clean Architecture** - Separation of concerns (presentation, core, data)
+- **BLoC Pattern** - State management with BaseBloc, BaseEvent, and BaseState
+- **Clean Architecture** - Separation of concerns (presentation, core, environments)
 - **Route Management** - Automatic route generation and management
 
 ### Code Generation
 
 - **Screens** - Full-featured screens with BLoC
-- **Sub-Screens** - Nested screens with parent-child routing
+- **Sub-Screens** - Sub-screens with parent-child routing (flat folder structure, nested route paths)
 - **Bottom Sheets** - Reusable bottom sheet components
 - **Dialogs** - Custom dialog components
 - **Events** - BLoC events with proper structure
@@ -63,6 +64,14 @@ architecture, and production-ready features.
 dart pub global activate --source git https://github.com/vikaspsolguruz/sg_cli.git
 ```
 
+### Local Activation (recommended for `sg init`)
+
+```bash
+git clone https://github.com/vikaspsolguruz/sg_cli.git
+cd sg_cli
+dart pub global activate --source path .
+```
+
 ### Verify Installation
 
 ```bash
@@ -79,7 +88,7 @@ sg -h
 
 ### 1. Initialize Max Architecture
 
-Into the project root directory run:
+Navigate to your Flutter project root directory and run:
 
 ```bash
 sg init
@@ -91,7 +100,7 @@ This will:
 - Create core utilities and theme files
 - Set up routing system
 - Install dependencies
-- Create configuration files
+- Create `sg_cli.yaml` configuration file
 
 ### 2. Setup Product Flavors
 
@@ -116,7 +125,7 @@ lib/presentation/screens/login/
 │   ├── login_event.dart
 │   └── login_state.dart
 └── view/
-    ├── login_page.dart
+    ├── login_screen.dart
     └── widgets/
 ```
 
@@ -136,11 +145,11 @@ sg init
 
 **What it does:**
 
-- Generates complete folder structure (presentation, core, data)
+- Generates complete folder structure (presentation, core, environments)
 - Creates app foundation (routing, state management, theme)
-- Sets up BLoC pattern infrastructure
+- Sets up BLoC pattern infrastructure with BaseBloc
 - Installs required dependencies
-- Creates configuration files
+- Creates `sg_cli.yaml` configuration file
 
 ---
 
@@ -240,11 +249,11 @@ sg create screen profile
 ```
 lib/presentation/screens/profile/
 ├── logic/
-│   ├── profile_bloc.dart       # BLoC with BaseBloc
-│   ├── profile_event.dart      # Events
-│   └── profile_state.dart      # States
+│   ├── profile_bloc.dart       # BaseBloc with eventListeners
+│   ├── profile_event.dart      # Events extending BaseEvent
+│   └── profile_state.dart      # State extending BaseState
 └── view/
-    ├── profile_page.dart       # Main UI
+    ├── profile_screen.dart     # Main UI (StatefulWidget)
     └── widgets/                # Screen-specific widgets
 ```
 
@@ -257,7 +266,7 @@ lib/presentation/screens/profile/
 
 #### `sg create sub_screen <name> in <parent>`
 
-Create a sub-screen under a parent screen.
+Create a sub-screen with a parent-child route relationship.
 
 ```bash
 sg create sub_screen edit_profile in profile
@@ -266,17 +275,18 @@ sg create sub_screen edit_profile in profile
 **Generates:**
 
 ```
-lib/presentation/screens/profile/edit_profile/
+lib/presentation/screens/edit_profile/
 ├── logic/
 │   ├── edit_profile_bloc.dart
 │   ├── edit_profile_event.dart
 │   └── edit_profile_state.dart
 └── view/
-    ├── edit_profile_page.dart
+    ├── edit_profile_screen.dart
     └── widgets/
 ```
 
-**Route:** `/profile/edit_profile`
+> **Note:** Sub-screens use a flat folder structure under `screens/`. The parent-child
+> relationship is maintained through route paths only (e.g., `/profile/edit_profile`).
 
 ---
 
@@ -304,6 +314,7 @@ lib/presentation/bottom_sheets/select_country/
 **Auto-updates:**
 
 - `app/app_routes/bottom_sheet_routes.dart`
+- `app/app_routes/_route_names.dart`
 
 ---
 
@@ -331,6 +342,7 @@ lib/presentation/dialogs/confirm_logout/
 **Auto-updates:**
 
 - `app/app_routes/dialog_routes.dart`
+- `app/app_routes/_route_names.dart`
 
 ---
 
@@ -345,10 +357,21 @@ sg create event submit_form in login
 **Adds to:** `lib/presentation/screens/login/logic/login_event.dart`
 
 ```dart
-class SubmitFormEvent extends LoginEvent {
-  // TODO: Add event parameters
+class SubmitForm extends LoginEvent {
+  const SubmitForm();
+
+  @override
+  Map<String, dynamic> getAnalyticParameters() => {};
+
+  @override
+  List<Object?> get props => [];
 }
 ```
+
+**Also updates:** `lib/presentation/screens/login/logic/login_bloc.dart`
+
+- Registers event listener in `eventListeners()`
+- Adds handler method `_onSubmitForm(SubmitForm event, Emitter<LoginState> emit)`
 
 ---
 
@@ -368,7 +391,17 @@ sg -h
 
 ## Architecture
 
-### Folder Structure
+### Versions
+
+SG CLI supports three architecture versions, configured via `sg_cli.yaml`:
+
+| Version | Commands | Description |
+|---------|----------|-------------|
+| **Max** | `init`, `setup_flavors`, `setup_deeplink`, `setup_firebase`, `setup_firebase_manual`, `create screen`, `create sub_screen`, `create bs`, `create dialog`, `create event`, `help` | Full-featured production architecture |
+| **Bronze** | `create screen`, `create sub_screen`, `create bs`, `create dialog`, `create event` | Advanced routing and BLoC |
+| **Amber** | `create page`, `create bs`, `create event` | Basic role-based structure |
+
+### Folder Structure (Max Architecture)
 
 ```
 lib/
@@ -377,108 +410,164 @@ lib/
 │
 ├── app/
 │   ├── app.dart                    # Main app widget
-│   ├── app_routes/                 # Route definitions
-│   │   ├── screen_routes.dart
-│   │   ├── bottom_sheet_routes.dart
-│   │   ├── dialog_routes.dart
-│   │   ├── route_arguments.dart    # Route argument models
-│   │   └── _route_names.dart
+│   ├── app_settings.dart           # App-level settings
 │   ├── app_state.dart              # Global app state
+│   ├── app_routes/                 # Route definitions
+│   │   ├── _route_names.dart       # Route name constants
+│   │   ├── app_route_config.dart   # Route configuration
+│   │   ├── screen_routes.dart      # Screen route mappings
+│   │   ├── bottom_sheet_routes.dart # Bottom sheet route mappings
+│   │   ├── dialog_routes.dart      # Dialog route mappings
+│   │   ├── route_arguments.dart    # Route argument models
+│   │   └── route_arguments_provider.dart # Route arguments provider
 │   └── navigation/                 # Navigation utilities
+│       ├── app_route.dart          # Route model
+│       ├── navigator.dart          # Navigator helper (Go class)
+│       ├── nested_navigator.dart   # Nested navigation support
+│       └── route_config.dart       # Route config model
 │
 ├── core/
 │   ├── constants/                  # App-wide constants
+│   │   ├── app_strings.dart        # String constants
+│   │   ├── constants.dart          # General constants
+│   │   ├── regex.dart              # Regex patterns
+│   │   └── widget_keys.dart        # Widget key constants
 │   ├── data/                       # Static data (countries, validations)
 │   ├── enums/                      # Enumerations
+│   ├── fake_models/                # Fake models for testing
+│   ├── local_storage/              # Local storage wrapper
+│   │   ├── local_storage.dart      # Storage abstraction
+│   │   ├── pref_keys.dart          # Preference key constants
+│   │   └── pref_manager.dart       # Preference manager
+│   ├── localization/               # Localization support
+│   │   ├── translations.dart       # Translation setup
+│   │   └── locales/                # Language-specific translations
+│   │       └── english.dart
 │   ├── models/                     # Data models & DTOs
-│   │   └── view_states/            # View state models
+│   │   ├── user_model.dart
+│   │   ├── view_states/            # View state models
+│   │   └── response/               # API response models
 │   ├── network/                    # API client, interceptors
 │   │   └── api/                    # API endpoint definitions
+│   │       ├── api_client.dart
+│   │       ├── api_exception.dart
+│   │       ├── api_interceptor.dart
+│   │       └── api_urls.dart
 │   ├── repositories/               # Data repositories
 │   ├── services/                   # App services
-│   │   ├── notification/           # Push notification service
 │   │   └── social_auth_service/    # Social auth (Google, Apple)
-│   ├── shared_pref/                # Shared preferences wrapper
-│   ├── theme/                      # Theme data, colors, text styles
+│   └── theme/                      # Theme data, colors, text styles
 │   │   ├── styling/                # Custom styling utilities
+│   │   │   ├── app_colors.dart
+│   │   │   ├── app_theme_data.dart
+│   │   │   └── input_decorations.dart
 │   │   └── text_style/             # Text style definitions
+│   │       └── app_text_styles.dart
 │   └── utils/                      # Utilities
 │       ├── analytics/              # Analytics helpers
 │       ├── bloc/                   # BaseBloc and BLoC helpers
 │       ├── extensions/             # Dart/Flutter extensions
-│       ├── localization/           # Custom localization support
 │       ├── state_handlers/         # Loading, error, empty states
+│       ├── test_utils/             # Patrol test utilities
 │       └── toast/                  # Toast notification helpers
 │
 ├── environments/
 │   └── environments.dart           # Environment configs (dev, stage, prod)
 │
 ├── gen/
-│   └── assets.gen.dart             # Auto-generated asset references
+│   ├── assets.gen.dart             # Auto-generated asset references
+│   └── fonts.gen.dart              # Auto-generated font references
 │
 └── presentation/
     ├── screens/                    # All screens (created via sg create screen)
-    │   └── [screen_name]/
+    │   └── home/                   # Default home screen
     │       ├── logic/              # BLoC, Events, States
     │       └── view/               # UI and widgets
     ├── bottom_sheets/              # Bottom sheets (created via sg create bs)
-    │   └── select_country/         # Example: country selector
+    │   └── select_country/         # Default: country selector
     ├── dialogs/                    # Dialogs (created via sg create dialog)
     └── widgets/                    # Reusable widgets
         ├── animated_tab_buttons/
         ├── app_button/
         ├── app_icons/
         ├── image_picker/
+        ├── otp/                    # OTP input widgets
+        ├── reactor/                # Reactive state widgets
         ├── state_widgets/          # Loading, error, empty widgets
         └── text_field/
 
 assets/
+├── fonts/
+│   └── inter/                      # Inter font files
 └── images/
     └── svg/                        # SVG image assets
+        └── empty/                  # Empty state illustrations
 
-android/
-└── app/src/
-    ├── dev/                        # Dev flavor configs
-    ├── stage/                      # Stage flavor configs
-    └── prod/                       # Prod flavor configs
-
-ios/
-└── Runner/
-    ├── Runner-dev.entitlements     # Dev deep link config
-    ├── Runner-stage.entitlements   # Stage deep link config
-    └── Runner-prod.entitlements    # Prod deep link config
+docs/                               # Architecture documentation
+├── architecture-overview.md
+├── navigation.md
+├── state-management.md
+├── networking.md
+└── ...
 ```
 
 ### BLoC Pattern
 
-All screens, bottom sheets, and dialogs follow the BLoC pattern:
+All screens, bottom sheets, and dialogs follow the BLoC pattern using `BaseBloc`, `BaseEvent`, and `BaseState`:
 
 ```dart
 // Event
-abstract class LoginEvent {}
+part of 'login_bloc.dart';
 
-class SubmitLoginEvent extends LoginEvent {}
+abstract class LoginEvent extends BaseEvent {
+  const LoginEvent();
+}
 
 // State
-class LoginState {
-  final bool isLoading;
-  final String? error;
+part of 'login_bloc.dart';
 
-  LoginState({this.isLoading = false, this.error});
+class LoginState extends BaseState {
+  const LoginState();
+
+  factory LoginState.initial() => const LoginState();
+
+  LoginState copyWith() => const LoginState();
+
+  @override
+  List<Object?> get props => [];
 }
 
 // BLoC
 class LoginBloc extends BaseBloc<LoginEvent, LoginState> {
-  LoginBloc() : super(LoginState()) {
-    on<SubmitLoginEvent>(_onSubmitLogin);
-  }
+  LoginBloc() : super(LoginState.initial());
 
-  Future<void> _onSubmitLogin(SubmitLoginEvent event,
-      Emitter<LoginState> emit,) async {
-    // Handle event
+  @override
+  void eventListeners() {
+    // Register event handlers here
+    // on<SubmitLoginEvent>(_onSubmitLogin);
   }
 }
+
+// BLoC Extension (for easy access)
+extension LoginExtension on BuildContext {
+  LoginBloc get loginBloc => BlocProvider.of<LoginBloc>(this);
+}
 ```
+
+### Configuration File
+
+After running `sg init`, a `sg_cli.yaml` file is created in your project root:
+
+```yaml
+version: max
+route_paths: lib/presentation/screens
+  lib/presentation/bottom_sheets
+  lib/presentation/dialogs
+```
+
+This configuration tells the CLI:
+- **version** - Which architecture version to use (`max`, `bronze`, or `amber`)
+- **route_paths** - Directories where the CLI searches for existing pages (used by `create event`)
 
 ---
 
@@ -501,9 +590,9 @@ sg setup_deeplink
 #   Stage: stage-myapp.com
 #   Prod: myapp.com
 
-# 4. Setup Firebase
-sg setup_firebase
-sg setup_firebase_manual
+# 4. Setup Firebase (choose one)
+sg setup_firebase              # Automated with FlutterFire CLI
+sg setup_firebase_manual       # Manual placeholder configs
 
 # 5. Create authentication flow
 sg create screen login
@@ -528,101 +617,134 @@ sg create event update_profile in edit_profile
 
 ### Using Generated Code
 
-**Navigate to a screen:**
+> **Note:** Named navigation methods like `Go.toNamed()` are **deprecated**. Always use the
+> type-safe `AppRouteConfig`-based API shown below.
+
+#### Route Config Classes
+
+Each screen, bottom sheet, and dialog gets its own `AppRouteConfig` subclass that pairs the route name with a typed arguments class:
 
 ```dart
-Go.toNamed
-(
-Routes.profile);
+// Defined in app/app_routes/app_route_config.dart
+class ProfileRoute extends AppRouteConfig<ProfileArguments> {
+  const ProfileRoute({super.arguments});
 
-// With arguments (use RouteArguments class)
-Go.toNamed(
-Routes.profile,
-arguments: {
-RouteArguments.userId: '123',
-RouteArguments.userName: 'John',
-},
-);
+  @override
+  String get routeName => Routes.profile;
+}
 ```
 
-**Show a bottom sheet:**
+#### Typed Route Arguments
+
+Each route's arguments are a subclass of `RouteArguments` with a static `get()` method for type-safe access via `RouteArgumentsProvider`:
 
 ```dart
-Go.openBottomSheet
-(
-Routes.selectLanguage);
+// Defined in app/app_routes/route_arguments.dart
+class ProfileArguments extends RouteArguments {
+  final String userId;
+  final String? userName;
 
-// With custom options
+  const ProfileArguments({required this.userId, this.userName});
+
+  static ProfileArguments? get() => RouteArgumentsProvider.get<ProfileArguments>();
+}
+```
+
+#### Navigate to a screen
+
+```dart
+// Without arguments
+Go.to(const ProfileRoute());
+
+// With typed arguments
+Go.to(ProfileRoute(
+  arguments: ProfileArguments(userId: '123', userName: 'John'),
+));
+```
+
+#### Show a bottom sheet
+
+```dart
+// Without arguments
+Go.openBottomSheet(const SelectCountryRoute());
+
+// With arguments and custom options
 Go.openBottomSheet(
-Routes.selectLanguage,
-arguments: {RouteArguments.currentLanguage: 'en'},
-enableDrag: true,
-showDragHandle: true,
-isDismissible:
-true
-,
+  SelectCountryRoute(
+    arguments: SelectCountryArguments(selectedCountry: currentCountry),
+  ),
+  enableDrag: true,
+  showDragHandle: true,
+  isDismissible: true,
 );
 ```
 
-**Show a dialog:**
+#### Show a dialog
 
 ```dart
-Go.openDialog
-(
-Routes.confirmAction);
+// Without arguments
+Go.openDialog(const ConfirmActionRoute());
 
 // With arguments and custom alignment
 Go.openDialog(
-Routes.confirmAction,
-arguments: {
-RouteArguments.title: 'Confirm',
-RouteArguments.message: 'Are you sure?',
-},
-alignment: Alignment.center,
-isDismissible: true,
+  ConfirmActionRoute(
+    arguments: ConfirmActionArguments(title: 'Confirm', message: 'Are you sure?'),
+  ),
+  alignment: Alignment.center,
+  isDismissible: true,
 );
 ```
 
-**Navigate back:**
+#### Navigate back
 
 ```dart
-Go.back
-();
+Go.back();
 
-// Back with result
-Go.back
-(
-result: {RouteArguments.confirmed: true});
+// Back with a typed result
+Go.back<bool>(result: true);
 ```
 
-**Replace current screen:**
+#### Replace current screen
 
 ```dart
-Go.replaceToNamed
-(
-Routes
-.
-newScreen
-);
+Go.replaceTo(const DashboardRoute());
 ```
 
-**Clear stack and navigate:**
+#### Pop current and push new
 
 ```dart
-Go.replaceAllToNamed
-(
-Routes
-.
-login
-);
+Go.popAndTo(const DashboardRoute());
 ```
 
-**Access route arguments in your screen:**
+#### Clear stack and navigate
 
 ```dart
-// In your screen/bottom sheet/dialog
-final userId = AppState.currentRouteArguments[RouteArguments.userId];
-final userName = AppState.currentRouteArguments[RouteArguments.userName];
+Go.replaceAllTo(const LoginRoute());
+```
+
+#### Navigate back to a specific route
+
+```dart
+Go.backTo(const HomeRoute());
+```
+
+#### Navigate to a widget directly (without route config)
+
+```dart
+Go.toWidget(const SomeWidget());
+```
+
+#### Access route arguments in your screen
+
+```dart
+// Use the static get() method on the arguments class
+// This retrieves arguments from RouteArgumentsProvider
+final args = ProfileArguments.get();
+final userId = args?.userId;
+final userName = args?.userName;
+
+// Or use AppState for generic typed access
+final args = AppState.currentTypedArguments<ProfileArguments>();
 ```
 
 ---
@@ -678,10 +800,10 @@ firebase login
 
 ## Requirements
 
-- **Flutter SDK:** >= 3.32.8
-- **Dart SDK:** >= 3.8.1
-- **Firebase CLI** (for setup_firebase)
-- **FlutterFire CLI** (for setup_firebase)
+- **Dart SDK:** ^3.11.0
+- **Flutter SDK:** ^3.41.1
+- **Firebase CLI** (for `setup_firebase`)
+- **FlutterFire CLI** (for `setup_firebase`)
 
 ---
 
@@ -770,4 +892,4 @@ If you find this CLI tool helpful, please give us a star on GitHub!
 
 ---
 
-**Made with by [SolGuruz](https://solguruz.com/)**
+**Made with ❤️ by [SolGuruz](https://solguruz.com/)**
