@@ -137,7 +137,7 @@ void _updatePackageReferences() {
 
   for (final file in dartFiles) {
     final content = file.readAsStringSync();
-    final updatedContent = content.replaceAll('package:max_arch/', 'package:$_moduleName/');
+    final updatedContent = content.replaceAll('package:max_arch', 'package:$_moduleName');
 
     if (content != updatedContent) {
       file.writeAsStringSync(updatedContent);
@@ -240,7 +240,7 @@ void _copyTests() {
 
     for (final file in testFiles) {
       final content = file.readAsStringSync();
-      final updatedContent = content.replaceAll('package:max_arch/', 'package:$_moduleName/');
+      final updatedContent = content.replaceAll('package:max_arch', 'package:$_moduleName');
 
       if (content != updatedContent) {
         file.writeAsStringSync(updatedContent);
@@ -268,7 +268,7 @@ void _copyIntegrationTests() {
 
     for (final file in testFiles) {
       final content = file.readAsStringSync();
-      final updatedContent = content.replaceAll('package:max_arch/', 'package:$_moduleName/');
+      final updatedContent = content.replaceAll('package:max_arch', 'package:$_moduleName');
 
       if (content != updatedContent) {
         file.writeAsStringSync(updatedContent);
@@ -311,5 +311,15 @@ void _generateConfigFiles() {
     devtoolsFile.createSync();
     devtoolsFile.writeAsStringSync(boilerplateDevtools.readAsStringSync());
     ConsoleLogger.success('Generated DevTools configuration');
+  }
+
+  final boilerplateReadme = File('$boilerplatePath/README.md');
+  if (boilerplateReadme.existsSync()) {
+    final readmeContent = boilerplateReadme.readAsStringSync();
+    final updatedReadme = readmeContent.replaceAll('max_arch', _moduleName);
+    final readmeFile = File('README.md');
+    readmeFile.createSync();
+    readmeFile.writeAsStringSync(updatedReadme);
+    ConsoleLogger.success('Updated README.md with project name');
   }
 }
