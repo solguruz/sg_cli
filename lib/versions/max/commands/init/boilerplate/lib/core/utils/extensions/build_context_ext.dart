@@ -41,6 +41,8 @@ extension AppBuildContextExtensions on BuildContext {
   bool get isDarkMode => theme.brightness == Brightness.dark;
 
   RouteArguments? get arguments => (ModalRoute.of(this)?.settings.arguments) as RouteArguments?;
+
+  NavigatorState? get navigatorState => Navigator.of(this);
 }
 
 extension OnNullableContext on BuildContext? {

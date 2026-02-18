@@ -8,45 +8,62 @@ import 'package:max_arch/presentation/widgets/dialog_wrapper.dart';
 class Go {
   Go._();
 
+  /// Legacy way of navigating back to a specific route.
+  @Deprecated("Use Navigator.popUntilWithResult instead")
+  static void backToNamed<T extends Object?>(String routeName, {T? result, BuildContext? context}) {
+    Navigator.of(context ?? AppState.appContext).popUntilWithResult<T>(
+      (route) => route.settings.name == routeName || route.isFirst,
+      result,
+    );
+  }
+
+  /// Legacy way of navigating to a specific route.
+  @Deprecated("Use Navigator.pushNamed instead")
+  static Future<T?> toNamed<T extends Object?>(String routeName, {RouteArguments? arguments, BuildContext? context}) {
+    final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(routeName);
+    return state?.pushNamed<T>(routeName, arguments: arguments) ?? Future.value();
+  }
+
   static void back<T extends Object?>({T? result, BuildContext? context}) {
     Navigator.of(context ?? AppState.appContext).maybePop(result);
   }
 
-  static void backToNamed<T extends Object?>(String routeName, {BuildContext? context}) {
-    Navigator.of(context ?? AppState.appContext).popUntil((route) {
-      return route.settings.name == routeName || route.isFirst;
-    });
+  static void backTo<T extends Object?>(AppRouteConfig route, {T? result, BuildContext? context}) {
+    final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(route.routeName);
+    state?.popUntilWithResult<T>(
+      (route) => route.settings.name == route.settings.name,
+      result,
+    );
   }
 
-  static Future<T?> to<T extends Object?, A extends RouteArguments>(
-    AppRouteConfig<A> route,
-  ) {
-    final state = _navigatorStateFromScreenRoute(route.routeName);
-    return state?.pushNamed(route.routeName, arguments: route.arguments) ?? Future.value();
+  static Future<T?> to<T extends Object?, A extends RouteArguments>(AppRouteConfig<A> route, {BuildContext? context}) {
+    final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(route.routeName);
+    return state?.pushNamed<T>(route.routeName, arguments: route.arguments) ?? Future.value();
   }
 
-  static Future<T?> replaceTo<T extends Object?, A extends RouteArguments>(
+  static Future<T?> replaceTo<T extends Object?, TO extends Object?, A extends RouteArguments>(
     AppRouteConfig<A> route, {
-    Object? result,
-  }) {
-    final state = _navigatorStateFromScreenRoute(route.routeName);
-    return state?.pushReplacementNamed(route.routeName, arguments: route.arguments, result: result) ?? Future.value();
-  }
-
-  static Future<T?> popAndTo<T extends Object?, A extends RouteArguments>(
-    AppRouteConfig<A> route, {
+    TO? result,
     BuildContext? context,
-    Object? result,
   }) {
-    final state = _navigatorStateFromScreenRoute(route.routeName);
-    return state?.popAndPushNamed(route.routeName, arguments: route.arguments, result: result) ?? Future.value();
+    final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(route.routeName);
+    return state?.pushReplacementNamed<T, TO>(route.routeName, arguments: route.arguments, result: result) ?? Future.value();
+  }
+
+  static Future<T?> popAndTo<T extends Object?, TO extends Object?, A extends RouteArguments>(
+    AppRouteConfig<A> route, {
+    TO? result,
+    BuildContext? context,
+  }) {
+    final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(route.routeName);
+    return state?.popAndPushNamed<T, TO>(route.routeName, arguments: route.arguments, result: result) ?? Future.value();
   }
 
   static Future<T?> replaceAllTo<T extends Object?, A extends RouteArguments>(
     AppRouteConfig<A> route,
   ) {
     final state = _navigatorStateFromScreenRoute(route.routeName);
-    return state?.pushNamedAndRemoveUntil(route.routeName, (route) => false, arguments: route.arguments) ?? Future.value();
+    return state?.pushNamedAndRemoveUntil<T>(route.routeName, (route) => false, arguments: route.arguments) ?? Future.value();
   }
 
   static Future<T?> openBottomSheet<T, A extends RouteArguments>(
@@ -57,12 +74,11 @@ class Go {
     bool useSafeArea = true,
     bool isDismissible = true,
   }) {
-    context ??= AppState.rootNavigatorKey.currentState?.context;
-    if (context == null) return Future.value();
+    context ??= AppState.appContext;
 
     final bottomSheetView = AppState.routes.where((element) => element.name == route.routeName).firstOrNull?.blocProvider;
     if (bottomSheetView == null) return Future.value();
-    return showModalBottomSheet(
+    return showModalBottomSheet<T>(
       context: context,
       useSafeArea: useSafeArea,
       showDragHandle: showDragHandle,
@@ -87,7 +103,7 @@ class Go {
     final dialogView = AppState.routes.where((element) => element.name == route.routeName).firstOrNull?.blocProvider;
     if (dialogView == null || state == null) return Future.value();
 
-    return state.push(
+    return state.push<T>(
       RawDialogRoute(
         pageBuilder: (context, animation, secondaryAnimation) => DialogWrapper(alignment: alignment, child: dialogView),
         settings: RouteSettings(name: route.routeName, arguments: route.arguments),
@@ -101,7 +117,7 @@ class Go {
     BuildContext? context,
     Map<String, dynamic>? arguments,
   }) {
-    return Navigator.of(context.secured).push(
+    return Navigator.of(context.secured).push<T>(
       MaterialPageRoute(
         builder: (BuildContext context) => page,
         settings: RouteSettings(
