@@ -23,11 +23,16 @@ class SocialAuthService {
     const scopes = ['email', 'profile'];
 
     try {
-      // Authenticate using the new API (v7.x) with scopes
-      if (GoogleSignIn.instance.supportsAuthenticate()) {
-        googleUser = await GoogleSignIn.instance.authenticate(scopeHint: scopes);
-      } else {
-        // Fallback: This shouldn't happen on modern platforms
+      // v7.x requires initialization to read serverClientId from google-services.json
+      await GoogleSignIn.instance.initialize();
+
+      // Sign out first to ensure we get a fresh sign in
+      await GoogleSignIn.instance.signOut();
+
+      googleUser = await GoogleSignIn.instance.authenticate(scopeHint: scopes);
+
+      if (googleUser.id.isEmpty) {
+        xErrorPrint('Google Sign-In: No ID received');
         Toast.show(AppStrings.googleLoginError, isPositive: false);
         return false;
       }
@@ -87,6 +92,6 @@ class SocialAuthService {
   }
 
   Future<void> logout() async {
-    await GoogleSignIn.instance.disconnect();
+    await GoogleSignIn.instance.initialize().then((_) => GoogleSignIn.instance.disconnect());
   }
 }
