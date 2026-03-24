@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:max_arch/core/constants/constants.dart';
 
 class PaginationData<T> {
   int? limit;
@@ -34,10 +35,11 @@ class PaginationData<T> {
   }
 
   PaginationData.initial({
-    this.limit = 10,
+    this.limit = kPaginationLimit,
     this.search,
     this.date,
   }) {
+    if (limit == null) return;
     offset = 0 - limit!;
     total = 0;
   }

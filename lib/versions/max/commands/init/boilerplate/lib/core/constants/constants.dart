@@ -6,6 +6,8 @@ const kDefaultRegion = 'IN';
 const mapApiKey = "map-api-key";
 const String kLogFileName = 'app.log';
 
+const kPaginationLimit = 12;
+
 const kMimeTypeVideo = 'video/';
 const kMimeTypeImage = 'image/';
 const kSVGExtension = '.svg';

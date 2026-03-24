@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/enums/process_state.dart';
 import 'package:max_arch/core/models/filter_model.dart';
 import 'package:max_arch/core/models/pagination_data_model.dart';
@@ -37,7 +38,7 @@ class ListStateWithFilter<I, F extends FilterModel> extends ViewState {
     bool isPaginated = true,
     bool hasSearch = false,
     bool Function(ListStateWithFilter<I, F> state)? hasDataOverride,
-    int pageLimit = 10,
+    int pageLimit = kPaginationLimit,
   }) {
     return ListStateWithFilter._(
       items: const [],

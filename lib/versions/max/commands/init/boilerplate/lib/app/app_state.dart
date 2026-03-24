@@ -7,7 +7,6 @@ import 'package:max_arch/app/app_routes/screen_routes.dart';
 import 'package:max_arch/app/navigation/app_route.dart';
 import 'package:max_arch/core/theme/styling/app_colors.dart';
 import 'package:max_arch/core/utils/console_print.dart';
-import 'package:max_arch/core/utils/extensions.dart';
 
 class AppState {
   AppState._();
@@ -17,28 +16,30 @@ class AppState {
 
   static final navigationObserver = _AppNavigatorObserver();
 
-  static RouteSettings? _currentRouteSettings;
+  static ModalRoute? _currentModalRoute;
 
   static void applyNewSettingsFor(BuildContext context) {
-    _currentRouteSettings = ModalRoute.of(context)?.settings;
-    RouteArgumentsProvider.set(_currentRouteSettings?.arguments as RouteArguments?);
+    _currentModalRoute = ModalRoute.of(context);
+    RouteArgumentsProvider.set(_currentModalRoute?.settings.arguments as RouteArguments?);
   }
 
-  static RouteArguments get currentRouteArguments => (_currentRouteSettings?.arguments as RouteArguments?) ?? const EmptyArguments();
+  static RouteArguments get currentRouteArguments => (_currentModalRoute?.settings.arguments as RouteArguments?) ?? const EmptyArguments();
 
   static T? currentTypedArguments<T extends RouteArguments>() {
-    final args = _currentRouteSettings?.arguments;
+    final args = _currentModalRoute?.settings.arguments;
     if (args is T) return args;
     return null;
   }
 
-  static String? get currentRouteName => _currentRouteSettings?.name ?? '';
+  static String? get currentRouteName => _currentModalRoute?.settings.name ?? '';
 
   static final rootNavigatorKey = GlobalKey<NavigatorState>();
   static final mainPageNavigatorKey = GlobalKey<NavigatorState>();
   static final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
   static late BuildContext appContext;
+
+  static BuildContext get currentContext => _currentModalRoute?.navigator?.context ?? appContext;
 
   static AppColors get colors => appContext.isDarkMode ? AppColors.dark() : AppColors.light();
 
@@ -58,18 +59,24 @@ class _AppNavigatorObserver extends NavigatorObserver {
   }
 
   @override
-  void didPop(Route route, Route? previousRoute) {}
+  void didPop(Route route, Route? previousRoute) {
+    final wasNested = route.navigator != AppState.rootNavigatorKey.currentState;
+    final wasLastRoute = !(route.navigator?.canPop() ?? true);
+    final context = previousRoute?.navigator?.context ?? (wasNested && !wasLastRoute ? route.navigator?.context : AppState.currentContext);
+    if (context != null) AppState.applyNewSettingsFor(context);
+    _print(route, didPop: true);
+  }
 
   @override
   void didRemove(Route route, Route? previousRoute) {}
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+  void didReplace({Route? newRoute, Route? oldRoute}) {
     _print(newRoute);
   }
 }
 
-void _print(Route? route) {
+void _print(Route? route, {bool didPop = false}) {
   final rName = (route?.settings.name ?? '').replaceFirst('/', '');
-  xPrint(rName, title: "Navigation");
+  xPrint(rName, title: didPop ? "Navigation (Pop)" : "Navigation");
 }

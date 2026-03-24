@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/enums/process_state.dart';
 import 'package:max_arch/core/models/pagination_data_model.dart';
 import 'package:max_arch/core/models/view_states/view_state.dart';
@@ -32,7 +33,7 @@ class ListState<I> extends ViewState {
   ListState.initial({
     bool isPaginated = true,
     bool hasSearch = false,
-    int? pageLimit,
+    int pageLimit = kPaginationLimit,
     this.hasDataOverride,
   }) : items = const [],
        paginationData = isPaginated ? PaginationData.initial(limit: pageLimit) : null,
@@ -41,7 +42,6 @@ class ListState<I> extends ViewState {
        isSearching = false,
        isLoadingMore = false,
        searchController = hasSearch ? TextEditingController() : null;
-
 
   @override
   bool get hasData => hasDataOverride?.call(this) ?? items.isNotEmpty;

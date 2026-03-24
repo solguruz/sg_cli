@@ -11,7 +11,7 @@ class Go {
   /// Legacy way of navigating back to a specific route.
   @Deprecated("Use Navigator.popUntilWithResult instead")
   static void backToNamed<T extends Object?>(String routeName, {T? result, BuildContext? context}) {
-    Navigator.of(context ?? AppState.appContext).popUntilWithResult<T>(
+    Navigator.of(context ?? AppState.currentContext).popUntilWithResult<T>(
       (route) => route.settings.name == routeName || route.isFirst,
       result,
     );
@@ -25,7 +25,7 @@ class Go {
   }
 
   static void back<T extends Object?>({T? result, BuildContext? context}) {
-    Navigator.of(context ?? AppState.appContext).maybePop(result);
+    Navigator.of(context ?? AppState.currentContext).maybePop(result);
   }
 
   static void backTo<T extends Object?>(AppRouteConfig route, {T? result, BuildContext? context}) {

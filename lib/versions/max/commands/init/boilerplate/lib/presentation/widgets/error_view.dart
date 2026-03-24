@@ -21,7 +21,8 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return Container(
+      alignment: Alignment.center,
       padding: const EdgeInsets.only(right: kHorizontalPadding, left: kHorizontalPadding),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
