@@ -26,6 +26,8 @@ class RawResponse {
     _isSuccess = isSuccess;
   }
 
+  RawResponse.fake(Map<String, dynamic> fakeData) : _isSuccess = true, rawData = fakeData, statusCode = 200, message = 'Success';
+
   RawResponse.from({required Response? response, required Object? error, required StackTrace? stackTrace}) {
     bool isSuccess = error == null && response?.data is Map<String, dynamic> && response!.data['status'] == 1;
     dynamic data = response?.data;
