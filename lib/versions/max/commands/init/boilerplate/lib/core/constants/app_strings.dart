@@ -22,6 +22,7 @@ class AppStrings {
   static const continueLabel = "continueLabel";
   static const saveDetails = "saveDetails";
   static const notAvailable = "notAvailable";
+  static const unknown = "Unknown";
   static const retry = "retry";
   static const search = "search";
   static const isInvalid = "isInvalid";
