@@ -3,7 +3,12 @@ part of '../max.dart';
 /// Get the path to boilerplate templates
 /// Works for both local and git activation
 String _getBoilerplatePath() {
-  // Smart path resolution that works for both local and git activation
+  if (overrideBoilerplatePath != null) {
+    final dir = Directory(overrideBoilerplatePath!);
+    if (dir.existsSync()) return overrideBoilerplatePath!;
+    throw Exception('Boilerplate path not found: $overrideBoilerplatePath');
+  }
+
   final scriptUri = Platform.script;
 
   // Different strategies based on how the CLI was activated
