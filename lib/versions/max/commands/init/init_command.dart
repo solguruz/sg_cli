@@ -14,13 +14,14 @@ void _initProject() {
   ConsoleLogger.raw(' ❒  lib/ folder will be regenerated');
   ConsoleLogger.info('Dependencies will be updated');
   ConsoleLogger.blank();
-  stdout.write('${ConsoleSymbols.rocket} Continue with initialization? (yes/no): ');
 
-  final String? response = stdin.readLineSync();
-
-  if (response?.toLowerCase() != 'yes' && response?.toLowerCase() != 'y') {
-    ConsoleLogger.error('Init cancelled.');
-    return;
+  if (!autoConfirm) {
+    stdout.write('${ConsoleSymbols.rocket} Continue with initialization? (yes/no): ');
+    final String? response = stdin.readLineSync();
+    if (response?.toLowerCase() != 'yes' && response?.toLowerCase() != 'y') {
+      ConsoleLogger.error('Init cancelled.');
+      return;
+    }
   }
 
   ConsoleLogger.blank();
