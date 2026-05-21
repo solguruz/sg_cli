@@ -21,7 +21,7 @@ class ListStateWithFilter<I, F extends FilterModel> extends ViewState {
   final TextEditingController? searchController;
   final bool Function(ListStateWithFilter<I, F> state)? hasDataOverride;
 
-  ListStateWithFilter._({
+  const ListStateWithFilter._({
     required this.items,
     required this.filter,
     this.paginationData,

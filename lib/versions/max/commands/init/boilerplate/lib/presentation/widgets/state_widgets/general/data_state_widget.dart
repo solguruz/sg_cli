@@ -1,12 +1,12 @@
 part of 'general.dart';
 
-class ViewStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidget {
+class DataStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidget {
   /// Universal ViewState widget
   ///
   /// < Bloc, State, DataType >
-  const ViewStateWidget({
+  const DataStateWidget({
     super.key,
-    required this.viewStateSelector,
+    required this.dataStateSelector,
     required this.dataSelector,
     required this.child,
     this.onRetryError,
@@ -19,13 +19,13 @@ class ViewStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
     this.emptyView,
   });
 
-  final DataState<D> Function(S state) viewStateSelector;
-  final D Function(S state) dataSelector;
-  final Widget Function(D data) child;
+  final DataState<D> Function(S state) dataStateSelector;
+  final D? Function(S state) dataSelector;
+  final Widget Function(D? data) child;
   final VoidCallback? onRetryError;
   final VoidCallback? onRetryEmpty;
-  final String Function(B bloc, D data)? emptyTitle;
-  final String? Function(B bloc, D data)? emptySubtitle;
+  final String Function(B bloc, D? data)? emptyTitle;
+  final String? Function(B bloc, D? data)? emptySubtitle;
   final String? Function(B bloc, D? data)? svgPath;
   final Widget? loaderView;
   final Widget? errorView;
@@ -34,7 +34,7 @@ class ViewStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
   @override
   Widget build(BuildContext context) {
     return BlocSelector<B, S, DataState<D>>(
-      selector: viewStateSelector,
+      selector: dataStateSelector,
       builder: (context, viewState) {
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
@@ -47,7 +47,7 @@ class ViewStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
                     onRetry: onRetryError,
                     svgPath: svgPath?.call(context.read<B>(), null),
                   ),
-            ProcessState.success => BlocSelector<B, S, D>(
+            ProcessState.success => BlocSelector<B, S, D?>(
               selector: dataSelector,
               builder: (context, data) {
                 if (viewState.hasData) return child(data);

@@ -187,7 +187,7 @@ Repository calls .getNormalResponse() or .getPaginationResponse()
     ↓ returns NormalResponse/PaginationResponse with hasError = true
 StateHandler checks hasError
     ↓ emits error ViewState automatically
-ViewStateWidget shows error UI
+DataStateWidget shows error UI
 ```
 
 ## 🔗 ApiLinks

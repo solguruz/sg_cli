@@ -18,7 +18,7 @@ class DataStateWithFilter<D, F extends FilterModel> extends ViewState {
   final TextEditingController? searchController;
   final bool Function(DataStateWithFilter<D, F> state)? hasDataOverride;
 
-  DataStateWithFilter._({
+  const DataStateWithFilter._({
     this.data,
     required this.filter,
     required this.state,

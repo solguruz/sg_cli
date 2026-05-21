@@ -19,7 +19,7 @@ class ListState<I> extends ViewState {
   final TextEditingController? searchController;
   final bool Function(ListState<I> state)? hasDataOverride;
 
-  ListState._({
+  const ListState._({
     required this.items,
     this.paginationData,
     required this.state,

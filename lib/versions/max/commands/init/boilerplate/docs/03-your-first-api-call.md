@@ -7,7 +7,7 @@
 By the end of this tutorial, you'll have:
 - A repository method that calls an API
 - A BLoC that uses `BasicDataHandler` to manage loading/error/success automatically
-- A screen that uses `ViewStateWidget` to show a loading spinner, error message, or data — without writing any of that logic yourself
+- A screen that uses `DataStateWidget` to show a loading spinner, error message, or data — without writing any of that logic yourself
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ In Max Architecture, you never write loading/error/success logic by hand. Instea
 You define WHAT to fetch       →  Repository method
 You define WHERE to store it   →  DataState<YourModel> in BLoC state
 You connect them               →  BasicDataHandler
-You display it                 →  ViewStateWidget (auto-shows loading/error/data)
+You display it                 →  DataStateWidget (auto-shows loading/error/data)
 ```
 
 Let's build it step by step.
@@ -247,7 +247,7 @@ class RefreshProfileEvent extends ProfileEvent {
 }
 ```
 
-## Step 7: Show Data on Screen with ViewStateWidget
+## Step 7: Show Data on Screen with DataStateWidget
 
 Open `lib/presentation/screens/profile/view/profile_screen.dart`:
 
@@ -257,7 +257,7 @@ import 'package:max_arch/core/models/profile_model.dart';
 import 'package:max_arch/core/models/view_states/data_state.dart';
 import 'package:max_arch/presentation/screens/profile/logic/profile_bloc.dart';
 import 'package:max_arch/presentation/widgets/appbar.dart';
-import 'package:max_arch/presentation/widgets/state_widgets/general/view_state_widget.dart';
+import 'package:max_arch/presentation/widgets/state_widgets/general/data_state_widget.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -273,7 +273,7 @@ class _ProfileState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppbar(title: AppStrings.profile.tr),
-      body: ViewStateWidget<ProfileBloc, ProfileState, ProfileModel>(
+      body: DataStateWidget<ProfileBloc, ProfileState, ProfileModel>(
         viewStateSelector: (state) => state.profileState,
         dataSelector: (state) => state.profileState.data!,
         onRetryError: () => bloc.add(const LoadProfileEvent()),
@@ -297,12 +297,12 @@ class _ProfileState extends State<ProfileScreen> {
 ```
 
 **What's happening here:**
-- `ViewStateWidget` watches the `DataState<ProfileModel>` and automatically shows:
+- `DataStateWidget` watches the `DataState<ProfileModel>` and automatically shows:
   - **Loading spinner** when the API is being called
   - **Error view with retry button** if the API fails
   - **Your `child` widget** when data arrives successfully
   - **Empty view** if the data is null
-- You don't write ANY loading/error/empty logic — `ViewStateWidget` does it all
+- You don't write ANY loading/error/empty logic — `DataStateWidget` does it all
 - `viewStateSelector` tells it which ViewState to watch in the BLoC state
 - `dataSelector` tells it how to extract the data when it's ready
 - `onRetryError` is called when the user taps "Retry" on the error screen
@@ -313,9 +313,9 @@ class _ProfileState extends State<ProfileScreen> {
 The BLoC's `initState()` method fires `LoadProfileEvent()` automatically when the BLoC is created (which happens when the screen opens). This starts the chain:
 1. BLoC receives `LoadProfileEvent`
 2. Handler calls `ProfileRepository.getProfile()`
-3. Handler emits loading state → `ViewStateWidget` shows spinner
-4. API responds → handler emits success state → `ViewStateWidget` shows your profile UI
-5. If API fails → handler emits error state → `ViewStateWidget` shows error with retry button
+3. Handler emits loading state → `DataStateWidget` shows spinner
+4. API responds → handler emits success state → `DataStateWidget` shows your profile UI
+5. If API fails → handler emits error state → `DataStateWidget` shows error with retry button
 
 **You wrote zero lines of loading/error/success logic.** The handler and widget did everything.
 
@@ -329,11 +329,11 @@ ProfileBloc constructor → eventListeners() → initState()
 initState() fires LoadProfileEvent → _profileHandler.load()
     ↓
 BasicDataHandler:
-  1. Emits state with ProcessState.loading     → ViewStateWidget shows spinner
+  1. Emits state with ProcessState.loading     → DataStateWidget shows spinner
   2. Calls ProfileRepository.getProfile()      → API request goes out
   3. Response comes back:
-     Success → Emits state with data + ProcessState.success → ViewStateWidget shows your child
-     Error   → Emits state with errorMessage + ProcessState.error → ViewStateWidget shows error view
+     Success → Emits state with data + ProcessState.success → DataStateWidget shows your child
+     Error   → Emits state with errorMessage + ProcessState.error → DataStateWidget shows error view
 ```
 
 ## Common Mistakes

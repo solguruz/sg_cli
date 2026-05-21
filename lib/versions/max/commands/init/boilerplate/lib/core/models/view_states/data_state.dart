@@ -16,7 +16,7 @@ class DataState<D> extends ViewState {
   final TextEditingController? searchController;
   final bool Function(DataState<D> state)? hasDataOverride;
 
-  DataState._({
+  const DataState._({
     this.data,
     required this.state,
     this.errorMessage,

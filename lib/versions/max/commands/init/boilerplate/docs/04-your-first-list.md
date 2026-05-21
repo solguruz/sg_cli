@@ -23,7 +23,7 @@ In the previous tutorial, you used `DataState<T>` + `BasicDataHandler` to fetch 
 |-------------|------|
 | `DataState<T>` | `ListState<T>` |
 | `BasicDataHandler` | `PaginatedListHandler` |
-| `ViewStateWidget` | `SliverListStateWidget` |
+| `DataStateWidget` | `SliverListStateWidget` |
 | Returns `NormalResponse<D>` | Returns `PaginationResponse<I>` |
 
 The concepts are the same — the handler does all the work, you just tell it what to fetch and how to display it.

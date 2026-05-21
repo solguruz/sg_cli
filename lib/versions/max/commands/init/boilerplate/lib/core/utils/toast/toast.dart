@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:max_arch/app/app_state.dart';
+import 'package:max_arch/core/utils/toast/toast_widget.dart';
 import 'package:sizer/sizer.dart';
-
-import 'toast_widget.dart';
 
 class Toast {
   Toast._();

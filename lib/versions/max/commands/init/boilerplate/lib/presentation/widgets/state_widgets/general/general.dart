@@ -15,4 +15,4 @@ import 'package:max_arch/presentation/widgets/error_view.dart';
 import 'package:max_arch/presentation/widgets/loader.dart';
 import 'package:max_arch/presentation/widgets/state_widgets/list/list.dart';
 
-part 'view_state_widget.dart';
+part 'data_state_widget.dart';

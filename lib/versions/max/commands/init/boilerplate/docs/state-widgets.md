@@ -29,23 +29,23 @@ State widgets are **smart UI components** that look at your ViewState's `Process
 
 | Widget | Use For |
 |--------|---------|
-| `ViewStateWidget` | Single object screens (profile, detail, settings) |
+| `DataStateWidget` | Single object screens (profile, detail, settings) |
 | `SliverListStateWidget` | Scrollable lists with optional pagination |
 | `SliverListStateWithFilterWidget` | Lists with filter support |
 | `SliverGridFixedStateWidget` | Grids with fixed column count |
 | `SliverGridMaxExtentStateWidget` | Grids with max extent sizing |
 | + filter variants for each grid | Grids with filter support |
 
-## 1. ViewStateWidget
+## 1. DataStateWidget
 
 **Use when:** Showing a single object (not a list).
 
-**File location:** `lib/presentation/widgets/state_widgets/general/view_state_widget.dart`
+**File location:** `lib/presentation/widgets/state_widgets/general/data_state_widget.dart`
 
-`ViewStateWidget` uses `BlocSelector` under the hood — you tell it how to extract the ViewState and the data from your BLoC state using selector functions.
+`DataStateWidget` uses `BlocSelector` under the hood — you tell it how to extract the ViewState and the data from your BLoC state using selector functions.
 
 ```dart
-ViewStateWidget<ProfileBloc, ProfileState, UserModel>(
+DataStateWidget<ProfileBloc, ProfileState, UserModel>(
   viewStateSelector: (state) => state.profileState,
   dataSelector: (state) => state.profileState.data!,
   onRetryError: () => bloc.add(const LoadProfileEvent()),
@@ -69,7 +69,7 @@ ViewStateWidget<ProfileBloc, ProfileState, UserModel>(
 ### Generic Type Parameters
 
 ```
-ViewStateWidget<B,           S,              D>
+DataStateWidget<B,           S,              D>
                 │            │               │
                 │            │               └── D = Data model (UserModel) — same D as NormalResponse<D> and DataState<D>
                 │            └─────────────────── S = BLoC State (ProfileState)
@@ -94,7 +94,7 @@ ViewStateWidget<B,           S,              D>
 ### Custom Loading/Error/Empty Views
 
 ```dart
-ViewStateWidget<ProfileBloc, ProfileState, DataState<UserModel>, UserModel>(
+DataStateWidget<ProfileBloc, ProfileState, DataState<UserModel>, UserModel>(
   viewStateSelector: (state) => state.profileState,
   dataSelector: (state) => state.profileState.data!,
   onRetryError: () => bloc.add(const LoadProfileEvent()),

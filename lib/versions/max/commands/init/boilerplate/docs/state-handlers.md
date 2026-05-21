@@ -218,10 +218,10 @@ extension ProfileExtension on BuildContext {
 }
 ```
 
-**Step 4: Screen with ViewStateWidget**
+**Step 4: Screen with DataStateWidget**
 
 ```dart
-ViewStateWidget<ProfileBloc, ProfileState, UserModel>(
+DataStateWidget<ProfileBloc, ProfileState, UserModel>(
   viewStateSelector: (state) => state.profileState,
   dataSelector: (state) => state.profileState.data!,
   onRetryError: () => bloc.add(const LoadProfileEvent()),
@@ -370,8 +370,8 @@ class ProductListBloc extends BaseBloc<ProductListEvent, ProductListState> {
 The final piece — the UI widget automatically handles all states:
 
 ```dart
-// For single data — ViewStateWidget
-ViewStateWidget<ProfileBloc, ProfileState, UserModel>(
+// For single data — DataStateWidget
+DataStateWidget<ProfileBloc, ProfileState, UserModel>(
   viewStateSelector: (state) => state.profileState,
   dataSelector: (state) => state.profileState.data!,
   onRetryError: () => bloc.add(const LoadProfileEvent()),
@@ -414,7 +414,7 @@ SliverListStateWidget<ProductListBloc, ProductListState, ProductModel>(
 7. Register viewStates for auto-disposal:
    - @override List<ViewState> get viewStates => [state.yourState];
 8. Use the StateWidget in your screen:
-   - ViewStateWidget for single items
+   - DataStateWidget for single items
    - SliverListStateWidget for lists
 9. Done! Loading, error, empty, success — all handled automatically.
 ```
