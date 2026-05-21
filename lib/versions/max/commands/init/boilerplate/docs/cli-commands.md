@@ -55,11 +55,12 @@ sg create screen user_profile
 **Creates:**
 ```
 presentation/screens/user_profile/
-├── bloc/
+├── logic/
 │   ├── user_profile_bloc.dart
 │   ├── user_profile_event.dart
 │   └── user_profile_state.dart
-└── user_profile_view.dart
+└── view/
+    └── user_profile_screen.dart
 ```
 
 **Also adds:**
@@ -81,11 +82,12 @@ sg create sub_screen edit_profile in user_profile
 **Creates:**
 ```
 presentation/screens/user_profile/sub_screens/edit_profile/
-├── bloc/
+├── logic/
 │   ├── edit_profile_bloc.dart
 │   ├── edit_profile_event.dart
 │   └── edit_profile_state.dart
-└── edit_profile_view.dart
+└── view/
+    └── edit_profile_screen.dart
 ```
 
 ---
@@ -101,7 +103,12 @@ sg create bs select_country
 **Creates:**
 ```
 presentation/bottom_sheets/select_country/
-└── select_country_sheet.dart
+├── logic/
+│   ├── select_country_bloc.dart
+│   ├── select_country_event.dart
+│   └── select_country_state.dart
+└── view/
+    └── select_country_bs.dart
 ```
 
 **Also adds:**

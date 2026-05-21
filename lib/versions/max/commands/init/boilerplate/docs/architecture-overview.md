@@ -66,10 +66,14 @@ lib/
     │   └── <screen_name>/
     │       ├── logic/
     │       │   ├── <name>_bloc.dart
-    │       │   └── <name>_event.dart
+    │       │   ├── <name>_event.dart
+    │       │   └── <name>_state.dart
     │       └── view/
-    │           ├── <name>_view.dart
+    │           ├── <name>_screen.dart      # library file with `part` directives
     │           └── widgets/
+    │               └── <feature_folder>/   # group related widgets
+    │                   ├── <screen>_<widget>.dart       # regular widget
+    │                   └── item_<screen>_<widget>.dart  # list item widget
     ├── bottom_sheets/           # Same structure as screens
     ├── dialogs/                 # Same structure as screens
     └── widgets/                 # Shared widgets
@@ -155,8 +159,11 @@ User sees the result ✅
 | Screen folder | `snake_case` | `user_profile/` |
 | BLoC file | `<name>_bloc.dart` | `user_profile_bloc.dart` |
 | Event file | `<name>_event.dart` | `user_profile_event.dart` |
-| View file | `<name>_view.dart` | `user_profile_view.dart` |
-| Widget file | `snake_case.dart` | `profile_header.dart` |
+| State file | `<name>_state.dart` | `user_profile_state.dart` |
+| Screen file | `<name>_screen.dart` | `user_profile_screen.dart` |
+| Widget file | `<screen>_<widget>.dart` | `user_profile_header.dart` |
+| Item widget file | `item_<screen>_<widget>.dart` | `item_user_profile_card.dart` |
+| Widget class | private, short, no prefix | `_Header`, `_ItemCard` |
 | Model file | `snake_case.dart` | `user_model.dart` |
 | Repository | `<name>_repository.dart` | `auth_repository.dart` |
 | Route names | `camelCase` strings | `'userProfile'` |
@@ -165,16 +172,17 @@ User sees the result ✅
 
 ## 📏 Architecture Rules
 
-1. **One widget per file** — Never put multiple widget classes in one file
-2. **No widget methods** — Never write `Widget _buildHeader()`. Create a separate widget file instead
-3. **No API calls in UI** — Always go through Repository → BLoC
-4. **Handle all states** — Every screen must handle loading, error, and success states
-5. **Use const constructors** — Wherever possible for performance
-6. **No hardcoded strings** — Use `AppStrings` or localization
-7. **No hardcoded colors** — Use `AppColors` from theme
-8. **Dispose everything** — Controllers, subscriptions, streams — always dispose
-9. **Use state handlers** — Don't write manual loading/error logic in BLoCs
-10. **Keep BLoCs thin** — BLoCs should delegate to handlers and repositories
+1. **One widget per file** — Never put multiple StatelessWidget/StatefulWidget classes in one file. Non-widget helper classes may share the file.
+2. **No widget methods** — Never write `Widget _buildHeader()`. Create a separate file in `view/widgets/<feature_folder>/` instead.
+3. **Widget file names carry the screen prefix** — So the editor tab alone identifies which screen it belongs to. `select_country_list.dart`, not `list.dart`. List item files get an extra `item_` prefix: `item_select_country_list.dart`.
+4. **Widget class names are short and private** — No screen prefix in the class name. `_CountryList`, `_SearchBar`, `_ItemCountryList`. Safe because `part of` scope prevents import collisions.
+5. **No API calls in UI** — Always go through Repository → BLoC.
+6. **Handle all states** — Every screen must handle loading, error, and success states.
+7. **No hardcoded strings** — Use `AppStrings` or localization.
+8. **No hardcoded colors** — Use `AppColors` from theme.
+9. **Dispose everything** — Controllers, subscriptions, streams — always dispose.
+10. **Use state handlers** — Don't write manual loading/error logic in BLoCs.
+11. **Keep BLoCs thin** — BLoCs should delegate to handlers and repositories.
 
 ## 📚 Next Steps
 

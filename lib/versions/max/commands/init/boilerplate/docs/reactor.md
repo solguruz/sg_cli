@@ -38,7 +38,7 @@ class UserModel with Reactive {
   String? get id => userId;
 
   @override
-  void reactiveCopy(covariant UserModel source) {
+  void reactiveCopy(UserModel source) {
     name = source.name;
     avatar = source.avatar;
   }
@@ -83,7 +83,7 @@ _listeners: { "UserModel:123": { callback1, callback2 } }
 1. Finds all other instances with the same key (`runtimeType:id`)
 2. Calls `reactiveCopy(this)` on each — **updating their data in-place**
 3. Calls every registered listener callback — **rebuilding all `Reactor` widgets**
-4. In debug mode, logs: `"Reacted UserModel to 3 instances and 2 widgets. id: 123"`
+4. In debug mode, logs: `"Reacted UserModel to 3 instances and 2 instances. id: 123"`
 
 ## 📖 Full Example
 
@@ -104,7 +104,7 @@ class UserModel with Reactive {
   String? get id => userId;
 
   @override
-  void reactiveCopy(covariant UserModel source) {
+  void reactiveCopy(UserModel source) {
     name = source.name;
     email = source.email;
     avatar = source.avatar;

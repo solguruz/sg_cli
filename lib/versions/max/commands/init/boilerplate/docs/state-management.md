@@ -2,254 +2,269 @@
 
 > This guide explains how state management works in Max Architecture using **BLoC + ViewState** pattern. Written for beginners — no prior BLoC knowledge needed.
 
-## 🤔 What is "State"?
+## What is "State"?
 
 Think of **state** as "what's happening right now" on a screen.
 
 For example, a screen that shows a user's profile has these possible states:
-- ⏳ **Loading** — We're fetching the data from the API
-- ✅ **Success** — Data arrived! Show the profile
-- ❌ **Error** — Something went wrong. Show error message
-- 🔄 **Refreshing** — We already have data, but we're getting fresh data
+- **Loading** — We're fetching the data from the API
+- **Success** — Data arrived! Show the profile
+- **Error** — Something went wrong. Show error message
 
 Max Architecture has a built-in system to handle all of this automatically.
 
-## 🚦 ProcessState — The Traffic Light
+## ProcessState — The Traffic Light
 
 `ProcessState` is an enum that tracks what's happening:
 
 ```dart
 enum ProcessState {
-  loading,        // ⏳ First time loading (show full-screen loader)
-  success,        // ✅ Data loaded successfully
-  error,          // ❌ Something went wrong
-  refreshing,     // 🔄 Refreshing in background (don't hide existing data)
+  loading,        // First time loading (show full-screen loader)
+  success,        // Data loaded successfully
+  error,          // Something went wrong
 }
 ```
 
 **Real-world analogy**: Think of it like a traffic light for your data:
-- 🔴 `loading` = Red light — stop and wait, show a loader
-- 🟢 `success` = Green light — go! show the data
-- 🔴 `error` = Red light — stop, show what went wrong
-- 🟡 `refreshing` = Yellow light — keep showing data but update quietly
+- `loading` = Red light — stop and wait, show a loader
+- `success` = Green light — go! show the data
+- `error` = Red light — stop, show what went wrong
 
-## 📦 ViewState — The State Container
+**File location:** `lib/core/enums/process_state.dart`
 
-`ViewState` is the base class that wraps your data with a `ProcessState`:
+## ViewState — The State Container
+
+`ViewState` is the abstract base class that wraps your data with a `ProcessState`:
 
 ```dart
-// You don't use ViewState directly — use DataState or ListState instead
-abstract class ViewState {
-  ProcessState get processState;
-  String get error;
+abstract class ViewState extends Equatable {
+  ProcessState get state;         // loading, success, or error
+  String? get errorMessage;       // error text (null if no error)
+
+  bool get isLoading => state == ProcessState.loading;
+  bool get hasError => state == ProcessState.error;
+  bool get isSuccess => state == ProcessState.success;
+  bool get hasData;               // true if data is available
+  bool get isEmpty;               // true if success but no data
+
+  void dispose();                 // cleanup (e.g., dispose search controllers)
 }
 ```
+
+You don't use `ViewState` directly — you use `DataState` or `ListState` instead.
+
+**File location:** `lib/core/models/view_states/view_state.dart`
+
+### Generic Type Legend
+
+| Letter | Meaning | Example |
+|--------|---------|---------|
+| `D` | **D**ata model — the single object fetched via `NormalResponse<D>` | `UserModel` |
+| `I` | **I**tem model — one element of a list fetched via `PaginationResponse<I>` | `ProductModel` |
+| `F` | **F**ilter model — extends `FilterModel` | `ProductFilter` |
 
 ### DataState — For Single Objects
 
-Use `DataState` when your screen shows **one thing** (a profile, a settings page, a detail screen):
+Use `DataState<D>` when your screen shows **one thing** (a profile, a settings page, a detail screen):
 
 ```dart
-class ProfileState extends DataState<UserModel> {
-  const ProfileState({
-    super.processState = ProcessState.loading,
-    super.data,
-    super.error = '',
-  });
+// DataState is a generic class — D is your data type
+DataState<UserModel>
 
-  @override
-  ProfileState copyWith({
-    ProcessState? processState,
-    UserModel? data,
-    String? error,
-  }) {
-    return ProfileState(
-      processState: processState ?? this.processState,
-      data: data ?? this.data,
-      error: error ?? this.error,
-    );
-  }
-}
+// Create an initial state (starts in loading with no data)
+DataState<UserModel>.initial()
+
+// Create with search support
+DataState<UserModel>.initial(hasSearch: true)
 ```
 
-**What's inside DataState?**
-- `processState` — Is it loading? Success? Error?
-- `data` — Your actual data (e.g., `UserModel`)
-- `error` — Error message string (empty if no error)
+**What's inside DataState:**
+- `state` — Is it loading? Success? Error? (`ProcessState`)
+- `data` — Your actual data (e.g., `UserModel?` — null until loaded)
+- `errorMessage` — Error message string (null if no error)
+- `searchController` — A `TextEditingController` for search (only if `hasSearch: true`)
+- `currentSearch` — The current search text (trimmed, null if empty)
 - `copyWith()` — Creates a new state with some values changed
+
+**File location:** `lib/core/models/view_states/data_state.dart`
 
 ### ListState — For Lists of Items
 
-Use `ListState` when your screen shows a **list of items** (users list, products, notifications):
+Use `ListState<I>` when your screen shows a **list of items** (users list, products, notifications):
 
 ```dart
-class UsersListState extends ListState<UserModel> {
-  const UsersListState({
-    super.processState = ProcessState.loading,
-    super.items = const [],
-    super.error = '',
-    super.paginationData,
-    super.query = '',
+// Create a paginated list with search
+ListState<ProductModel>.initial(
+  isPaginated: true,      // enables pagination tracking
+  hasSearch: true,        // creates a searchController
+  pageLimit: 12,          // items per page (default: kPaginationLimit = 12)
+)
+
+// Simple list without pagination
+ListState<NotificationModel>.initial(isPaginated: false)
+```
+
+**What's inside ListState:**
+- `items` — The list of data (e.g., `List<ProductModel>`)
+- `state` — Loading, success, or error
+- `errorMessage` — Error message (null if no error)
+- `paginationData` — Tracks `limit`, `offset`, `total`, and `canLoadMore` (only if `isPaginated: true`)
+- `isLoadingMore` — True while loading the next page
+- `searchController` — A `TextEditingController` for search (only if `hasSearch: true`)
+- `currentSearch` — The current search text
+- `canLoadMore` — True if there are more pages to load
+
+**File location:** `lib/core/models/view_states/list_state.dart`
+
+### DataStateWithFilter and ListStateWithFilter
+
+When you need filters on top of your data or list:
+
+```dart
+// Single item with filters
+DataStateWithFilter<DashboardModel, DashboardFilter>
+
+// List with filters
+ListStateWithFilter<ProductModel, ProductFilter>
+```
+
+These extend `DataState` and `ListState` respectively, adding a `filter` field of type `F extends FilterModel`.
+
+**File locations:**
+- `lib/core/models/view_states/data_state_with_filter.dart`
+- `lib/core/models/view_states/list_state_with_filter.dart`
+
+## How ViewStates Fit Into BLoC
+
+**Important:** In Max Architecture, your BLoC state does NOT extend DataState or ListState. Instead, your BLoC state extends `BaseState` and **contains** a DataState or ListState as a field.
+
+Here's the pattern:
+
+```dart
+// Your BLoC state file (e.g., profile_state.dart)
+part of 'profile_bloc.dart';
+
+class ProfileState extends BaseState {
+  final DataState<UserModel> profileState;    // ← ViewState is a FIELD, not a parent class
+
+  const ProfileState({
+    required this.profileState,
   });
 
+  factory ProfileState.initial() => ProfileState(
+    profileState: DataState.initial(),         // ← Starts in loading state
+  );
+
+  ProfileState copyWith({
+    DataState<UserModel>? profileState,
+  }) => ProfileState(
+    profileState: profileState ?? this.profileState,
+  );
+
   @override
-  UsersListState copyWith({
-    ProcessState? processState,
-    List<UserModel>? items,
-    String? error,
-    PaginationDataModel? paginationData,
-    String? query,
-  }) {
-    return UsersListState(
-      processState: processState ?? this.processState,
-      items: items ?? this.items,
-      error: error ?? this.error,
-      paginationData: paginationData ?? this.paginationData,
-      query: query ?? this.query,
-    );
-  }
+  List<Object?> get props => [profileState];
 }
 ```
 
-**What's extra in ListState?**
-- `items` — The list of data (e.g., `List<UserModel>`)
-- `paginationData` — Tracks current page, total pages, has more data
-- `query` — Search query string (for search functionality)
-
-### DataStateWithFilter — Single Object + Filters
-
-Use this when you have a detail screen with filter options:
+**Why a field instead of extending?** Because one screen might have MULTIPLE ViewStates. For example, a dashboard screen might show a user profile AND a list of recent orders:
 
 ```dart
-class DashboardState extends DataStateWithFilter<DashboardModel, DashboardFilter> {
-  // ... same pattern but with filter field
+class DashboardState extends BaseState {
+  final DataState<UserModel> userState;          // single item
+  final ListState<OrderModel> recentOrdersState; // list
+
+  const DashboardState({
+    required this.userState,
+    required this.recentOrdersState,
+  });
+
+  factory DashboardState.initial() => DashboardState(
+    userState: DataState.initial(),
+    recentOrdersState: ListState.initial(isPaginated: true),
+  );
+
+  // copyWith, props...
 }
 ```
 
-### ListStateWithFilter — List + Filters
-
-Use this when you have a searchable/filterable list:
-
-```dart
-class ProductsState extends ListStateWithFilter<ProductModel, ProductFilter> {
-  // ... same pattern but with filter field
-}
-```
-
-## 🧠 How States Flow Through BLoC
+## How States Flow Through BLoC
 
 Here's the lifecycle of a state:
 
 ```
 1. Screen opens
-   → BLoC starts with: ProfileState(processState: loading)
-   → Widget shows: Loader ⏳
+   → BLoC starts with: ProfileState(profileState: DataState(state: loading))
+   → Widget shows: Loader
 
 2. API call succeeds
-   → BLoC emits: ProfileState(processState: success, data: user)
-   → Widget shows: Profile content ✅
+   → Handler updates: profileState with data + state: success
+   → BLoC emits new ProfileState
+   → Widget shows: Profile content
 
 3. User pulls to refresh
-   → BLoC emits: ProfileState(processState: refreshing, data: user)
-   → Widget shows: Profile content + subtle refresh indicator 🔄
+   → Handler calls silentRefresh() — keeps existing data visible
+   → API responds → handler updates data
+   → Widget shows: Updated profile content (no loader flash)
 
-4. Refresh fails
-   → BLoC emits: ProfileState(processState: success, data: user, error: 'Failed')
-   → Widget shows: Profile content + error toast ❌
-   → Note: We keep showing the old data! We don't destroy the UI.
-
-5. First load fails
-   → BLoC emits: ProfileState(processState: error, error: 'No internet')
-   → Widget shows: Full-screen error with retry button ❌
+4. First load fails
+   → Handler updates: profileState with errorMessage + state: error
+   → Widget shows: Full-screen error with retry button
 ```
 
-## 🔑 The copyWith Pattern
+## The copyWith Pattern
 
-**Why copyWith?** Because BLoC states are immutable (can't be changed after creation). So to "update" a state, we create a new copy with the changes:
+**Why copyWith?** Because BLoC states are immutable (can't be changed after creation). To "update" a state, you create a new copy with the changes:
 
 ```dart
-// ❌ WRONG — you can't do this
-state.processState = ProcessState.success;
+// WRONG — you can't mutate state directly
+state.profileState.state = ProcessState.success;
 
-// ✅ RIGHT — create a new state with changes
+// RIGHT — the handler creates a new state via copyWith
+// (You don't write this — the StateHandler does it for you)
 emit(state.copyWith(
-  processState: ProcessState.success,
-  data: userData,
+  profileState: state.profileState.copyWith(
+    data: Wrapped(userData),
+    state: ProcessState.success,
+  ),
 ));
 ```
 
-## 🎯 Decision Tree: Which State Do I Use?
+**Note:** DataState uses the `Wrapped<D?>` pattern in `copyWith` to distinguish between "set data to null" and "don't change data". This is handled by the state handler — you rarely need to call `copyWith` on a DataState directly.
+
+**File location for Wrapped:** `lib/core/models/wrapped_model.dart`
+
+## Decision Tree: Which ViewState Do I Use?
 
 ```
 Does your screen show a LIST of items?
 ├── YES → Does it have filters/sorting?
-│   ├── YES → ListStateWithFilter
-│   └── NO  → ListState
+│   ├── YES → ListStateWithFilter<I, F>
+│   └── NO  → ListState<I>
 │
 └── NO (single object/detail) → Does it have filters?
-    ├── YES → DataStateWithFilter
-    └── NO  → DataState
+    ├── YES → DataStateWithFilter<D, F>
+    └── NO  → DataState<D>
 ```
 
-## 📄 Creating a New State
+## Registering ViewStates for Auto-Disposal
 
-### Step 1: Create your state class
+Every ViewState with a `searchController` needs to be disposed when the screen closes. Override `viewStates` in your BLoC to handle this automatically:
 
 ```dart
-// In your BLoC file or a separate state file
-class MyScreenState extends DataState<MyModel> {
-  const MyScreenState({
-    super.processState = ProcessState.loading,
-    super.data,
-    super.error = '',
-  });
+class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState> {
+  ProfileBloc() : super(ProfileState.initial());
 
   @override
-  MyScreenState copyWith({
-    ProcessState? processState,
-    MyModel? data,
-    String? error,
-  }) {
-    return MyScreenState(
-      processState: processState ?? this.processState,
-      data: data ?? this.data,
-      error: error ?? this.error,
-    );
-  }
+  List<ViewState> get viewStates => [state.profileState];  // ← auto-disposed on close()
+
+  // ... rest of BLoC
 }
 ```
 
-### Step 2: Use it in your BLoC
+If you skip this, `searchController` will leak memory.
 
-```dart
-class MyScreenBloc extends Bloc<MyScreenEvent, MyScreenState> {
-  MyScreenBloc() : super(const MyScreenState()) {
-    // Register event handlers here
-  }
-}
-```
-
-### Step 3: The StateHandler will manage transitions
-
-Don't write loading/error logic manually. Use **State Handlers** (see [state-handlers.md](state-handlers.md)).
-
-## 🔗 The WrappedModel Pattern
-
-Sometimes you need extra UI-specific data attached to your model. `WrappedModel` wraps your API model with local state:
-
-```dart
-class WrappedModel<T> {
-  final T data;
-  // Add any UI-specific fields here
-
-  const WrappedModel({required this.data});
-}
-```
-
-Use this when you need to track things like "is this item selected?" or "is this expanded?" alongside your API data.
-
-## 📚 Next Steps
+## Next Steps
 
 - [State Handlers](state-handlers.md) — Learn how handlers automate state transitions (the most important doc!)
 - [State Widgets](state-widgets.md) — Widgets that auto-switch based on state
-- [Reactor](reactor.md) — Cross-BLoC state synchronization
+- [Reactor](reactor.md) — Lightweight reactive state for simple cases

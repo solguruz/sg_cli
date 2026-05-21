@@ -136,12 +136,14 @@ class SelectCountryArguments extends RouteArguments {
 }
 ```
 
-Each argument class includes a `static get()` method. This lets any widget or BLoC access the current route's arguments without needing `BuildContext`:
+Each argument class includes a `static get()` method that reads from `RouteArgumentsProvider`. **This must only be called from `State.initial()`** — see the Arguments rule below.
 
 ```dart
-// Inside HomeScreen or HomeBloc — no context needed
-final args = HomeArguments.get();
-final email = args?.email;
+// ✅ ONLY correct usage — inside State.initial() factory
+factory HomeState.initial() {
+  final args = HomeArguments.get();
+  return HomeState(email: args?.email ?? '');
+}
 ```
 
 ### `route_arguments_provider.dart` — The Global Accessor
@@ -184,7 +186,7 @@ class ScreenRoutes extends RouteConfig {
         config: const HomeRoute(),
         blocProvider: BlocRouteProvider<HomeBloc>(
           bloc: (context) => HomeBloc(),
-          page: const HomeScreen(),
+          page: () => HomeScreen(),
         ),
       ),
     ];
@@ -208,7 +210,7 @@ class BottomSheetRoutes extends RouteConfig {
         config: const SelectCountryRoute(),
         blocProvider: BlocRouteProvider<SelectCountryBloc>(
           bloc: (context) => SelectCountryBloc(),
-          page: const SelectCountryBottomSheet(),
+          page: () => SelectCountryBottomSheet(),
         ),
       ),
     ];
@@ -346,7 +348,7 @@ When a route is navigated to, `BlocRouteProvider.build()` is called by Flutter's
 
 ```dart
 class BlocRouteProvider<T extends BaseBloc> extends StatelessWidget {
-  final Widget page;
+  final Widget Function() page;
   final T Function(BuildContext context) bloc;
 
   @override
@@ -357,7 +359,7 @@ class BlocRouteProvider<T extends BaseBloc> extends StatelessWidget {
         return bloc(blocContext)..attachContext(routeContext);
       },
       lazy: false,
-      child: page,
+      child: page(),
     );
   }
 }
@@ -434,7 +436,7 @@ AppRoute(
   config: const OrderDetailsRoute(),
   blocProvider: BlocRouteProvider<OrderDetailsBloc>(
     bloc: (context) => OrderDetailsBloc(),
-    page: const OrderDetailsScreen(),
+    page: () => OrderDetailsScreen(),
   ),
 ),
 ```
@@ -445,12 +447,44 @@ AppRoute(
 Go.to(OrderDetailsRoute(arguments: OrderDetailsArguments(orderId: '123')));
 ```
 
-### Step 6: Access Arguments
+### Step 6: Access Arguments — ONLY from `State.initial()`
+
+> **Critical rule:** `RouteArgumentsProvider` is a mutable global singleton. Its value changes every time a new route is pushed. If you call `XxxArguments.get()` in `build()`, an event handler, or anywhere outside `State.initial()`, you will read the WRONG route's arguments.
+
+The **only correct place** to call `XxxArguments.get()` is inside the BLoC state's `initial()` factory. Store the values as state fields — they are safe forever after that point.
 
 ```dart
-// In OrderDetailsScreen or OrderDetailsBloc
-final args = OrderDetailsArguments.get();
-final orderId = args?.orderId ?? '';
+// ✅ CORRECT — read args once in State.initial(), store as state fields
+class OrderDetailsState extends BaseState {
+  final String orderId;
+
+  const OrderDetailsState({required this.orderId});
+
+  factory OrderDetailsState.initial() {
+    final args = OrderDetailsArguments.get();
+    return OrderDetailsState(
+      orderId: args?.orderId ?? '',
+    );
+  }
+
+  // copyWith, props...
+}
+
+// In the screen or BLoC event handler — read from state, never from .get()
+final orderId = state.orderId;
+```
+
+```dart
+// ❌ WRONG — .get() called outside State.initial()
+Widget build(BuildContext context) {
+  final args = OrderDetailsArguments.get(); // may return null or wrong route's args
+  ...
+}
+
+// ❌ WRONG — .get() in an event handler
+on<SomeEvent>((event, emit) {
+  final args = OrderDetailsArguments.get(); // RouteArgumentsProvider already moved on
+});
 ```
 
 > **Tip:** `sg create screen order_details` auto-generates the route name, route config, argument class, route registration, BLoC, and screen file.

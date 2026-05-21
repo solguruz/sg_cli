@@ -31,7 +31,7 @@ Based on the actual [`auth_repository.dart`](../lib/core/repositories/auth_repos
 class AuthRepository {
   AuthRepository._();
 
-  static Future<NormalResponse> signUpWithEmail({
+  static Future<NormalResponse<void>> signUpWithEmail({
     required String? email,
     required String? password,
   }) async {
@@ -60,7 +60,7 @@ class AuthRepository {
     );
   }
 
-  static Future<NormalResponse> logOut() async {
+  static Future<NormalResponse<void>> logOut() async {
     final apiData = await ApiClient.instance.get(ApiLinks.logout);
     return apiData.getNormalResponse();
   }
@@ -97,7 +97,7 @@ class ProductRepository {
   }
 
   // Action without data (just success/error)
-  static Future<NormalResponse> createProduct(Map<String, dynamic> data) async {
+  static Future<NormalResponse<void>> createProduct(Map<String, dynamic> data) async {
     final apiData = await ApiClient.instance.post(ApiLinks.products, body: data);
     return apiData.getNormalResponse();
   }
@@ -111,7 +111,7 @@ class ProductRepository {
   }
 
   // Delete
-  static Future<NormalResponse> deleteProduct(String id) async {
+  static Future<NormalResponse<void>> deleteProduct(String id) async {
     final apiData = await ApiClient.instance.delete('${ApiLinks.products}/$id');
     return apiData.getNormalResponse();
   }

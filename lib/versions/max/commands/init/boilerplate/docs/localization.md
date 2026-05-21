@@ -7,7 +7,7 @@
 ```
 core/
 ├── constants/
-│   └── app_strings.dart         # String key accessors (static getters)
+│   └── app_strings.dart         # String key constants (static const)
 └── localization/
     ├── translations.dart        # Translation engine + delegates
     └── locales/
@@ -18,16 +18,16 @@ core/
 
 The localization system has three layers:
 
-1. **`AppStrings`** — Static getters that call `Translations.translate(key)`
+1. **`AppStrings`** — Static `const` string constants. Each constant's value is the lookup key (e.g., `static const String orderPlaced = 'orderPlaced'`). Use `AppStrings.orderPlaced.tr` in widgets to get the translated text.
 2. **`Translations`** — Looks up the key in the current locale's map
 3. **Locale files** — `part of` files containing `const Map<String, String>` data
 
 ### The flow:
 
 ```
-AppStrings.welcomeMessage
-  → Translations.translate('welcome_message')
-    → _translationsData[AppSettings.locale.value.languageCode]['welcome_message']
+AppStrings.welcomeMessage.tr
+  → Translations.translate('welcomeMessage')
+    → _translationsData[AppSettings.locale.value.languageCode]['welcomeMessage']
       → "Welcome back!"
 ```
 
@@ -41,12 +41,11 @@ AppStrings.welcomeMessage
 // In core/constants/app_strings.dart
 class AppStrings {
   // Existing keys...
-  static String get orderPlaced => _translate('order_placed');
-
-  // Private helper
-  static String _translate(String key) => Translations.translate(key);
+  static const String orderPlaced = 'orderPlaced';
 }
 ```
+
+`AppStrings.orderPlaced` is a constant whose value is the string `'orderPlaced'`. That string is the key used to look up the translated text. It is NOT the translated text itself — it is just a named constant for the key.
 
 ### Step 2: Add the value in locale files
 
@@ -56,6 +55,7 @@ part of '../translations.dart';
 
 const _english = <String, String>{
   // Existing entries...
+  // AppStrings.orderPlaced resolves to 'orderPlaced' — the key, not the translation
   AppStrings.orderPlaced: 'Order placed successfully!',
 };
 ```
@@ -65,7 +65,7 @@ const _english = <String, String>{
 ### Step 3: Use in widgets
 
 ```dart
-Text(AppStrings.orderPlaced)
+Text(AppStrings.orderPlaced.tr)
 ```
 
 ## 🌍 Adding a New Language
@@ -77,6 +77,7 @@ Text(AppStrings.orderPlaced)
 part of '../translations.dart';
 
 const _spanish = <String, String>{
+  // AppStrings.somethingWentWrong resolves to 'somethingWentWrong' (the key constant)
   AppStrings.somethingWentWrong: 'Algo salió mal',
   AppStrings.noDataFound: 'No se encontraron datos',
   AppStrings.orderPlaced: '¡Pedido realizado con éxito!',

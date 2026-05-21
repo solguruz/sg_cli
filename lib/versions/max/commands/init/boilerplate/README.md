@@ -4,6 +4,23 @@ A Flutter project scaffolded with **Max Architecture** by [SolGuruz](https://sol
 
 ---
 
+## New to This Project? Start Here
+
+If you just joined the team and this is your first time seeing this codebase, follow this path:
+
+| # | Guide | What You'll Learn | Time |
+|---|-------|-------------------|------|
+| 1 | [Welcome to Max Architecture](docs/00-welcome.md) | The big picture — what this is and how it's organized | 10 min |
+| 2 | [Getting Started](docs/01-getting-started.md) | Run the project, explore the folders, find where things live | 15 min |
+| 3 | [Your First Screen](docs/02-your-first-screen.md) | Create a screen, navigate to it, pass arguments | 30 min |
+| 4 | [Your First API Call](docs/03-your-first-api-call.md) | Fetch data from an API, show it on screen with auto loading/error states | 45 min |
+| 5 | [Your First List](docs/04-your-first-list.md) | Build a paginated list with search | 45 min |
+| 6 | [Forms & Validation](docs/05-forms-and-validation.md) | Build a login form with validation and submit handling | 30 min |
+
+After completing these 6 guides, you'll be ready to build features independently. Use the [How-To Recipes](docs/how-to/) for quick copy-paste solutions to everyday tasks.
+
+---
+
 ## 📋 Prerequisites
 
 | Tool | Minimum Version |
@@ -146,25 +163,43 @@ This is the heart of Max Architecture. Instead of writing repetitive BLoC logic 
 
 ## 📖 Documentation
 
-Detailed architecture guides are available in the [`docs/`](docs/) folder:
+All documentation lives in the [`docs/`](docs/) folder, organized by purpose:
 
-| Doc | What You'll Learn |
-|-----|-------------------|
+### Tutorials (start here if you're new)
+
+| Guide | What You'll Learn |
+|-------|-------------------|
+| [Welcome](docs/00-welcome.md) | Big picture, learning path, doc index |
+| [Getting Started](docs/01-getting-started.md) | Run the project, explore folders |
+| [Your First Screen](docs/02-your-first-screen.md) | Create and navigate to a screen |
+| [Your First API Call](docs/03-your-first-api-call.md) | Fetch data with auto loading/error states |
+| [Your First List](docs/04-your-first-list.md) | Paginated list with search |
+| [Forms & Validation](docs/05-forms-and-validation.md) | Login form with validation |
+
+### How-To Recipes (quick, copy-paste solutions)
+
+See [`docs/how-to/`](docs/how-to/) for task-based guides on screens, bottom sheets, dialogs, API calls, navigation, widgets, storage, testing, and more.
+
+### Deep Dive Reference
+
+| Doc | Topic |
+|-----|-------|
 | [Architecture Overview](docs/architecture-overview.md) | Folder structure, layers, data flow, naming rules |
 | [State Management](docs/state-management.md) | BLoC + ViewState pattern, ProcessState lifecycle |
-| [State Handlers](docs/state-handlers.md) | ⭐ The core pipeline — ViewState → Handler → Widget |
+| [State Handlers](docs/state-handlers.md) | The core pipeline — ViewState → Handler → Widget |
 | [State Widgets](docs/state-widgets.md) | Auto-switching UI widgets (loading/error/empty/success) |
-| [Reactor](docs/reactor.md) | Cross-BLoC state sync with Reactive + Reactor |
+| [Reactor](docs/reactor.md) | Lightweight reactive state without BLoC |
 | [Networking](docs/networking.md) | ApiClient, interceptors, response models |
 | [Navigation](docs/navigation.md) | Go class, routes, bottom sheets, dialogs |
-| [Theming](docs/theming.md) | Colors, text styles, dark mode |
-| [Widgets](docs/widgets.md) | Reusable widget catalog |
-| [Local Storage](docs/local-storage.md) | SharedPreferences wrapper |
 | [Repositories](docs/repositories.md) | Repository pattern for API calls |
-| [Models](docs/models.md) | Data models, WrappedModel, InitializableMixin |
-| [Environments](docs/environments.md) | Dev/staging/prod configuration |
-| [Localization](docs/localization.md) | Multi-language support |
+| [Models](docs/models.md) | Data models, WrappedModel, ViewStates |
+| [Widgets](docs/widgets.md) | Full widget catalog (44 components) |
+| [Theming](docs/theming.md) | Colors, text styles, dark mode |
 | [Utilities](docs/utilities.md) | Extensions, validators, helpers |
+| [Local Storage](docs/local-storage.md) | SharedPreferences wrapper |
+| [Localization](docs/localization.md) | Multi-language support |
+| [App Settings](docs/app-settings.md) | App initialization and configuration |
+| [Environments](docs/environments.md) | Dev/staging/prod configuration |
 | [Testing](docs/testing.md) | Patrol integration testing |
 | [CLI Commands](docs/cli-commands.md) | Full SG CLI reference |
 

@@ -146,22 +146,7 @@ AppButton.primary(
 )
 ```
 
-### Direct constructor (full control)
-
-```dart
-AppButton(
-  label: 'Custom',
-  onPressed: () {},
-  variant: ButtonVariant.outline,
-  size: ButtonSize.l,
-  fillWidth: true,
-  bgColor: Colors.amber,
-  foregroundColor: Colors.black,
-  borderColor: Colors.amber.shade700,
-  radius: 24,
-  elevation: 2,
-)
-```
+> **Important:** Only the five factory variants are allowed: `.primary()`, `.secondary()`, `.outline()`, `.ghost()`, and `.link()`. Do not call `AppButton(...)` directly — the direct constructor is not a valid usage pattern.
 
 ---
 
@@ -591,9 +576,9 @@ EmptyView(
 
 // Error state
 ErrorView(
-  title: 'Something went wrong',
-  subtitle: error.message,
-  onRetry: () => bloc.add(LoadOrders()),
+  title: AppStrings.somethingWentWrong.tr,
+  subtitle: errorMessage,
+  onRetry: () => bloc.add(const LoadOrdersEvent()),
 )
 ```
 

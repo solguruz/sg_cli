@@ -2,9 +2,19 @@
 
 > Widgets that automatically show the right UI (loading, error, empty, content) based on your ViewState.
 
-## 🤔 What Are State Widgets?
+## Generic Type Legend
 
-State widgets are **smart UI components** that look at your `ProcessState` and automatically decide what to show:
+| Letter | Meaning | Example |
+|--------|---------|---------|
+| `B` | BLoC class | `ProfileBloc` |
+| `S` | BLoC State class | `ProfileState` |
+| `D` | **D**ata model — the single object type in `DataState<D>` and `NormalResponse<D>` | `UserModel` |
+| `I` | **I**tem model — one element of a list in `ListState<I>` and `PaginationResponse<I>` | `ProductModel` |
+| `F` | **F**ilter model — extends `FilterModel`, used by filter widgets | `ProductFilter` |
+
+## What Are State Widgets?
+
+State widgets are **smart UI components** that look at your ViewState's `ProcessState` and automatically decide what to show:
 
 | ProcessState | What the Widget Shows |
 |-------------|----------------------|
@@ -12,32 +22,39 @@ State widgets are **smart UI components** that look at your `ProcessState` and a
 | `success` + no data | Empty state illustration (`EmptyView`) |
 | `success` + has data | Your custom content widget |
 | `error` | Error illustration + retry button (`ErrorView`) |
-| `refreshing` | Your content + subtle refresh indicator |
 
 **You never write `if/else` for loading states again.**
 
-## 📋 Available State Widgets
+## Available State Widgets
 
 | Widget | Use For |
 |--------|---------|
 | `ViewStateWidget` | Single object screens (profile, detail, settings) |
-| `SliverListStateWidget` | Lists (scrollable, pull-to-refresh ready) |
-| `SliverListStateWithFilterWidget` | Lists with filter chips above the list |
-| `SliverGridStateWidget` | Grids of items |
-| `SliverGridStateWithFilterWidget` | Grids with filter chips |
+| `SliverListStateWidget` | Scrollable lists with optional pagination |
+| `SliverListStateWithFilterWidget` | Lists with filter support |
+| `SliverGridFixedStateWidget` | Grids with fixed column count |
+| `SliverGridMaxExtentStateWidget` | Grids with max extent sizing |
+| + filter variants for each grid | Grids with filter support |
 
-## 1️⃣ ViewStateWidget
+## 1. ViewStateWidget
 
 **Use when:** Showing a single object (not a list).
 
+**File location:** `lib/presentation/widgets/state_widgets/general/view_state_widget.dart`
+
+`ViewStateWidget` uses `BlocSelector` under the hood — you tell it how to extract the ViewState and the data from your BLoC state using selector functions.
+
 ```dart
-BlocBuilder<ProfileBloc, ProfileState>(
-  builder: (context, state) {
-    return ViewStateWidget(
-      processState: state.processState,
-      error: state.error,
-      onRetry: () => context.profileBloc.add(LoadProfile()),
-      successWidget: ProfileContent(user: state.data!),
+ViewStateWidget<ProfileBloc, ProfileState, UserModel>(
+  viewStateSelector: (state) => state.profileState,
+  dataSelector: (state) => state.profileState.data!,
+  onRetryError: () => bloc.add(const LoadProfileEvent()),
+  child: (user) {
+    return Column(
+      children: [
+        Text(user.name),
+        Text(user.email),
+      ],
     );
   },
 )
@@ -46,36 +63,72 @@ BlocBuilder<ProfileBloc, ProfileState>(
 **What happens:**
 - `loading` → Shows `CommonLoader` (centered spinner)
 - `error` → Shows `ErrorView` with error message + "Retry" button
-- `success` → Shows your `ProfileContent` widget
-- `refreshing` → Shows your `ProfileContent` widget (data stays visible)
+- `success` + data → Shows your `child` widget, passing the loaded data
+- `success` + no data → Shows `EmptyView`
 
-### Parameters
+### Generic Type Parameters
+
+```
+ViewStateWidget<B,           S,              D>
+                │            │               │
+                │            │               └── D = Data model (UserModel) — same D as NormalResponse<D> and DataState<D>
+                │            └─────────────────── S = BLoC State (ProfileState)
+                └──────────────────────────────── B = BLoC (ProfileBloc)
+```
+
+### Key Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `processState` | `ProcessState` | ✅ | Current state |
-| `error` | `String` | ✅ | Error message |
-| `onRetry` | `VoidCallback` | ✅ | Called when user taps retry |
-| `successWidget` | `Widget` | ✅ | Widget to show on success |
-| `loadingWidget` | `Widget?` | ❌ | Custom loader (default: `CommonLoader`) |
-| `errorWidget` | `Widget?` | ❌ | Custom error widget (default: `ErrorView`) |
+| `viewStateSelector` | `DataState<D> Function(S state)` | Yes | Extracts the ViewState from BLoC state |
+| `dataSelector` | `D Function(S state)` | Yes | Extracts the data when state is success |
+| `child` | `Widget Function(D data)` | Yes | Builds your UI with the loaded data |
+| `onRetryError` | `VoidCallback?` | No | Called when user taps retry on error screen |
+| `onRetryEmpty` | `VoidCallback?` | No | Called when user taps retry on empty screen |
+| `emptyTitle` | `String Function(B, D)?` | No | Custom empty state title |
+| `emptySubtitle` | `String? Function(B, D)?` | No | Custom empty state subtitle |
+| `loaderView` | `Widget?` | No | Custom loader (default: `CommonLoader`) |
+| `errorView` | `Widget?` | No | Custom error widget (default: `ErrorView`) |
+| `emptyView` | `Widget?` | No | Custom empty widget (default: `EmptyView`) |
 
-## 2️⃣ SliverListStateWidget
-
-**Use when:** Showing a scrollable list of items.
+### Custom Loading/Error/Empty Views
 
 ```dart
-BlocBuilder<UsersBloc, UsersState>(
-  builder: (context, state) {
-    return SliverListStateWidget<UserModel>(
-      state: state,
-      onRetry: () => context.usersBloc.add(LoadUsers()),
-      onLoadMore: () => context.usersBloc.add(LoadMoreUsers()),
-      itemBuilder: (context, user, index) {
-        return UserTile(user: user);
+ViewStateWidget<ProfileBloc, ProfileState, DataState<UserModel>, UserModel>(
+  viewStateSelector: (state) => state.profileState,
+  dataSelector: (state) => state.profileState.data!,
+  onRetryError: () => bloc.add(const LoadProfileEvent()),
+  loaderView: const Center(child: Text('Loading profile...')),  // custom loader
+  errorView: const Center(child: Text('Oops!')),                // custom error
+  emptyView: const Center(child: Text('No profile found')),     // custom empty
+  child: (user) => Text(user.name),
+)
+```
+
+## 2. SliverListStateWidget
+
+**Use when:** Showing a scrollable list of items, optionally with pagination.
+
+**File location:** `lib/presentation/widgets/state_widgets/list/sliver_list_state_widget.dart`
+
+**Important:** This widget must be used inside a `CustomScrollView` because it's a sliver.
+
+```dart
+CustomScrollView(
+  slivers: [
+    SliverListStateWidget<ProductListBloc, ProductListState, ProductModel>(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      listStateSelector: (state) => state.productsState,
+      onLoadMore: (state) => bloc.add(const LoadMoreProductsEvent()),
+      onRetryError: () => bloc.add(const LoadProductsEvent()),
+      itemBuilder: (context, product, index) {
+        return ListTile(
+          title: Text(product.name),
+          subtitle: Text('\$${product.price}'),
+        );
       },
-    );
-  },
+    ),
+  ],
 )
 ```
 
@@ -86,64 +139,100 @@ BlocBuilder<UsersBloc, UsersState>(
 - `success` + items → Shows your list items
 - Scrolls to bottom → Calls `onLoadMore` automatically (if pagination)
 
-### Parameters
+### Generic Type Parameters
+
+```
+SliverListStateWidget<B,              S,                   I>
+                      │              │                     │
+                      │              │                     └── I = Item model (ProductModel) — same I as PaginationResponse<I> and ListState<I>
+                      │              └──────────────────────── S = BLoC State (ProductListState)
+                      └─────────────────────────────────────── B = BLoC (ProductListBloc)
+```
+
+### Key Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `state` | `ListState<T>` | ✅ | Your list state |
-| `onRetry` | `VoidCallback` | ✅ | Retry on error |
-| `itemBuilder` | `Widget Function(context, item, index)` | ✅ | Builds each list item |
-| `onLoadMore` | `VoidCallback?` | ❌ | Load next page |
-| `separatorBuilder` | `Widget Function(context, index)?` | ❌ | Between items |
-| `emptyMessage` | `String?` | ❌ | Custom empty state text |
-| `headerWidget` | `Widget?` | ❌ | Widget above the list |
+| `listStateSelector` | `ListState<I> Function(S state)` | Yes | Extracts the ListState from BLoC state |
+| `itemBuilder` | `Widget Function(BuildContext, I item, int index)` | Yes | Builds each list item |
+| `padding` | `EdgeInsetsGeometry` | Yes | Padding around the list |
+| `onLoadMore` | `void Function(S state)?` | No | Load next page (for paginated lists) |
+| `onRetryError` | `VoidCallback?` | No | Retry on error |
+| `onRetryEmpty` | `VoidCallback?` | No | Retry on empty |
+| `localSearch` | `bool Function(I item, String searchText)?` | No | Client-side search filter |
+| `separatorBuilder` | `Widget Function(BuildContext, int)?` | No | Widget between items |
+| `emptyTitle` | `String Function(B, List<I>)?` | No | Custom empty state title |
+| `loaderView` | `Widget?` | No | Custom loader |
+| `errorView` | `Widget?` | No | Custom error view |
+| `emptyView` | `Widget?` | No | Custom empty view |
 
-## 3️⃣ SliverListStateWithFilterWidget
-
-**Use when:** List with filter chips (e.g., "All", "Active", "Archived" tabs).
+### With Separator
 
 ```dart
-SliverListStateWithFilterWidget<UserModel, UserFilter>(
-  state: state,
-  onRetry: () => bloc.add(LoadUsers()),
-  onLoadMore: () => bloc.add(LoadMoreUsers()),
-  itemBuilder: (context, user, index) => UserTile(user: user),
-  filterBuilder: (context) {
-    return FilterChips(
-      selected: state.filter,
-      onChanged: (filter) => bloc.add(ApplyFilter(filter)),
-    );
-  },
+SliverListStateWidget<ProductListBloc, ProductListState, ProductModel>(
+  padding: const EdgeInsets.all(16),
+  listStateSelector: (state) => state.productsState,
+  onLoadMore: (state) => bloc.add(const LoadMoreProductsEvent()),
+  onRetryError: () => bloc.add(const LoadProductsEvent()),
+  separatorBuilder: (context, index) => const Divider(),   // line between items
+  itemBuilder: (context, product, index) => ProductTile(product: product),
 )
 ```
 
-The filter widget always stays visible at the top, even during loading/error states.
+### With Local Search Filter
 
-## 4️⃣ SliverGridStateWidget
-
-**Use when:** Showing items in a grid layout.
+If you want to filter items on the client side (without hitting the API):
 
 ```dart
-SliverGridStateWidget<ProductModel>(
-  state: state,
-  onRetry: () => bloc.add(LoadProducts()),
-  onLoadMore: () => bloc.add(LoadMoreProducts()),
-  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 2,
-    mainAxisSpacing: 16,
-    crossAxisSpacing: 16,
-  ),
-  itemBuilder: (context, product, index) {
-    return ProductCard(product: product);
+SliverListStateWidget<CountryBloc, CountryState, CountryModel>(
+  padding: const EdgeInsets.all(16),
+  listStateSelector: (state) => state.countriesState,
+  onRetryError: () => bloc.add(const LoadCountriesEvent()),
+  localSearch: (country, searchText) {
+    return country.name.toLowerCase().contains(searchText.toLowerCase());
   },
+  itemBuilder: (context, country, index) => Text(country.name),
 )
 ```
 
-## 5️⃣ SliverGridStateWithFilterWidget
+## 3. SliverListStateWithFilterWidget
 
-Same as grid but with filters above.
+**Use when:** List with a filter model (e.g., category filter, sort options).
 
-## 🧩 Helper Widgets
+Same as `SliverListStateWidget` but works with `ListStateWithFilter<I, F>` and adds a `filterBuilder` parameter for rendering filter UI.
+
+**File location:** `lib/presentation/widgets/state_widgets/list/sliver_list_state_with_filter_widget.dart`
+
+## 4. Grid Widgets
+
+For grid layouts, use these variants:
+
+| Widget | Layout Type |
+|--------|------------|
+| `SliverGridFixedStateWidget` | Fixed number of columns (e.g., 2 columns) |
+| `SliverGridMaxExtentStateWidget` | Items sized by max extent |
+
+Both have the same parameters as `SliverListStateWidget` plus `gridDelegate` for grid configuration.
+
+**File location:** `lib/presentation/widgets/state_widgets/grid/`
+
+```dart
+SliverGridFixedStateWidget<ProductBloc, ProductState, ProductModel>(
+  padding: const EdgeInsets.all(16),
+  listStateSelector: (state) => state.productsState,
+  crossAxisCount: 2,
+  mainAxisSpacing: 16,
+  crossAxisSpacing: 16,
+  childAspectRatio: 0.75,
+  onLoadMore: (state) => bloc.add(const LoadMoreProductsEvent()),
+  onRetryError: () => bloc.add(const LoadProductsEvent()),
+  itemBuilder: (context, product, index) => ProductCard(product: product),
+)
+```
+
+Filter variants also available: `SliverGridFixedStateWithFilterWidget`, `SliverGridMaxExtentStateWithFilterWidget`.
+
+## Helper Widgets
 
 ### CommonLoader
 
@@ -153,17 +242,20 @@ The default loading widget — a centered circular progress indicator:
 const CommonLoader()
 ```
 
+**File location:** `lib/presentation/widgets/loader.dart`
+
 ### EmptyView
 
-Shows when the list is empty (success state but no items):
+Shows when the data is empty (success state but no items):
 
 ```dart
 EmptyView(
-  message: 'No users found',  // Optional custom message
+  title: 'No products found',     // optional custom title
+  subtitle: 'Try a different search',  // optional subtitle
 )
 ```
 
-Displays a "no data" SVG illustration with a message.
+**File location:** `lib/presentation/widgets/empty_view.dart`
 
 ### ErrorView
 
@@ -171,101 +263,14 @@ Shows when there's an error:
 
 ```dart
 ErrorView(
-  error: 'Failed to load data',
-  onRetry: () => bloc.add(LoadUsers()),
+  errorMessage: 'Failed to load data',
+  onRetry: () => bloc.add(const LoadProductsEvent()),
 )
 ```
 
-Displays an error SVG illustration, the error message, and a "Retry" button.
+**File location:** `lib/presentation/widgets/error_view.dart`
 
-## 🎯 Complete Example: Full Pipeline
-
-Here's a complete screen from BLoC to Widget:
-
-```dart
-// 1. State
-class UsersState extends ListState<UserModel> {
-  const UsersState({
-    super.processState = ProcessState.loading,
-    super.items = const [],
-    super.error = '',
-    super.paginationData,
-  });
-
-  @override
-  UsersState copyWith({
-    ProcessState? processState,
-    List<UserModel>? items,
-    String? error,
-    PaginationDataModel? paginationData,
-    String? query,
-  }) => UsersState(
-    processState: processState ?? this.processState,
-    items: items ?? this.items,
-    error: error ?? this.error,
-    paginationData: paginationData ?? this.paginationData,
-  );
-}
-
-// 2. Events
-abstract class UsersEvent {}
-class LoadUsers extends UsersEvent {}
-class RefreshUsers extends UsersEvent {}
-class LoadMoreUsers extends UsersEvent {}
-
-// 3. BLoC
-class UsersBloc extends Bloc<UsersEvent, UsersState> {
-  final UserRepository _repo;
-
-  UsersBloc(this._repo) : super(const UsersState()) {
-    on<LoadUsers>((event, emit) => _handler.load());
-    on<RefreshUsers>((event, emit) => _handler.refresh());
-    on<LoadMoreUsers>((event, emit) => _handler.loadMore());
-  }
-
-  late final _handler = PaginatedListHandler<UsersState, UserModel>(
-    emit: emit,
-    getState: () => state,
-    apiCall: (page) => _repo.getUsers(page: page),
-  );
-}
-
-// 4. View
-class UsersView extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Users')),
-      body: BlocBuilder<UsersBloc, UsersState>(
-        builder: (context, state) {
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.usersBloc.add(RefreshUsers());
-            },
-            child: CustomScrollView(
-              slivers: [
-                SliverListStateWidget<UserModel>(
-                  state: state,
-                  onRetry: () => context.usersBloc.add(LoadUsers()),
-                  onLoadMore: () => context.usersBloc.add(LoadMoreUsers()),
-                  itemBuilder: (context, user, index) {
-                    return ListTile(
-                      title: Text(user.name),
-                      subtitle: Text(user.email),
-                    );
-                  },
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-```
-
-## 📚 Related Docs
+## Related Docs
 
 - [State Handlers](state-handlers.md) — How handlers manage state transitions
 - [State Management](state-management.md) — ViewState and ProcessState
