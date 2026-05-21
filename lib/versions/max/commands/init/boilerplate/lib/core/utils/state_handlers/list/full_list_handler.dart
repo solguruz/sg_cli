@@ -1,16 +1,15 @@
 import 'package:max_arch/core/enums/process_state.dart';
 import 'package:max_arch/core/models/filter_model.dart';
 import 'package:max_arch/core/models/pagination_data_model.dart';
-import 'package:max_arch/core/models/response/normal_response_model.dart';
 import 'package:max_arch/core/models/response/pagination_response_model.dart';
 import 'package:max_arch/core/models/view_states/list_state_with_filter.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
-/// 🔥 FULL LIST HANDLER - List with all features (pagination, search, filter)
-///
-/// < ItemType, FilterType >
 class FullListHandler<I, F extends FilterModel> {
-  FullListHandler({
+  /// FULL LIST HANDLER - List with all features (pagination, search, filter)
+  ///
+  /// < ItemType, FilterType >
+  const FullListHandler({
     required this.bloc,
     required this.getViewState,
     required this.updateViewState,

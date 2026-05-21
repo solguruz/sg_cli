@@ -3,11 +3,11 @@ import 'package:max_arch/core/models/response/pagination_response_model.dart';
 import 'package:max_arch/core/models/view_states/list_state.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
-/// 🔥 BASIC LIST HANDLER - Simple list without pagination/search/filter
-///
-/// < ItemType >
 class BasicListHandler<I> {
-  BasicListHandler({
+  ///  BASIC LIST HANDLER - Simple list without pagination/search/filter
+  ///
+  /// < ItemType >
+  const BasicListHandler({
     required this.bloc,
     required this.getViewState,
     required this.updateViewState,

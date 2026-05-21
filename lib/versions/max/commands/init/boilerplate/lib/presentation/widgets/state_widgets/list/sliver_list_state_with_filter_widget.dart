@@ -1,7 +1,7 @@
 part of 'list.dart';
 
-/// < Bloc, State, ItemType, FilterType >
 class SliverListStateWithFilterWidget<B extends StateStreamable<S>, S, I, F extends FilterModel> extends StatelessWidget {
+  /// < Bloc, State, ItemType, FilterType >
   const SliverListStateWithFilterWidget({
     super.key,
     required this.stateSelector,

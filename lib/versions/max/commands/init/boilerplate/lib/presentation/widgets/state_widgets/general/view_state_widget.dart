@@ -1,9 +1,9 @@
 part of 'general.dart';
 
-/// Universal ViewState widget
-///
-/// < Bloc, State, ViewState, DataType >
-class ViewStateWidget<B extends StateStreamable<S>, S, V extends ViewState, D> extends StatelessWidget {
+class ViewStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidget {
+  /// Universal ViewState widget
+  ///
+  /// < Bloc, State, DataType >
   const ViewStateWidget({
     super.key,
     required this.viewStateSelector,
@@ -19,7 +19,7 @@ class ViewStateWidget<B extends StateStreamable<S>, S, V extends ViewState, D> e
     this.emptyView,
   });
 
-  final V Function(S state) viewStateSelector;
+  final DataState<D> Function(S state) viewStateSelector;
   final D Function(S state) dataSelector;
   final Widget Function(D data) child;
   final VoidCallback? onRetryError;
@@ -33,7 +33,7 @@ class ViewStateWidget<B extends StateStreamable<S>, S, V extends ViewState, D> e
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<B, S, V>(
+    return BlocSelector<B, S, DataState<D>>(
       selector: viewStateSelector,
       builder: (context, viewState) {
         return AnimatedSwitcher(

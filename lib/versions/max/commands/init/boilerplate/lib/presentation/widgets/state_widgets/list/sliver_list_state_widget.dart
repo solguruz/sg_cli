@@ -1,11 +1,11 @@
 part of 'list.dart';
 
-/// Required generics < Bloc, State, ListItemModel >
-///
-/// SliverList widget for ListState with pagination support - use in CustomScrollView
-///
-/// < Bloc, State, ItemType >
 class SliverListStateWidget<B extends StateStreamable<S>, S, I> extends StatelessWidget {
+  /// Required generics < Bloc, State, ListItemModel >
+  ///
+  /// SliverList widget for ListState with pagination support - use in CustomScrollView
+  ///
+  /// < Bloc, State, ItemType >
   const SliverListStateWidget({
     super.key,
     required this.listStateSelector,

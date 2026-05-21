@@ -4,11 +4,11 @@ import 'package:max_arch/core/models/response/pagination_response_model.dart';
 import 'package:max_arch/core/models/view_states/list_state.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
-/// 🔥 PAGINATED LIST HANDLER - List with pagination & search (no filter)
-///
-/// < ItemType >
 class PaginatedListHandler<I> {
-  PaginatedListHandler({
+  /// PAGINATED LIST HANDLER - List with pagination & search (no filter)
+  ///
+  /// < ItemType >
+  const PaginatedListHandler({
     required this.bloc,
     required this.getViewState,
     required this.updateViewState,
