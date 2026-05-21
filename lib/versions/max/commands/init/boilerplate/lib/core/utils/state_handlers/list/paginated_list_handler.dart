@@ -1,6 +1,6 @@
 import 'package:max_arch/core/enums/process_state.dart';
 import 'package:max_arch/core/models/pagination_data_model.dart';
-import 'package:max_arch/core/models/response/normal_response_model.dart';
+import 'package:max_arch/core/models/response/pagination_response_model.dart';
 import 'package:max_arch/core/models/view_states/list_state.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
@@ -19,7 +19,7 @@ class PaginatedListHandler<I> {
   final BaseBloc bloc;
   final ListState<I> Function() getViewState;
   final void Function(ListState<I> newViewState) updateViewState;
-  final Future<NormalResponse<PaginationData<I>>> Function() repositoryCall;
+  final Future<PaginationResponse<I>> Function() repositoryCall;
   final dynamic Function() loadMoreEvent;
 
   Future<void> load({bool isRefresh = false, bool isSilent = false}) async {
@@ -54,7 +54,7 @@ class PaginatedListHandler<I> {
       return;
     }
 
-    final paginationData = response.data!;
+    final paginationData = response.paginationData!;
     final newItems = paginationData.list!;
     paginationData.clearData();
 
@@ -82,8 +82,8 @@ class PaginatedListHandler<I> {
       return;
     }
 
-    final paginationData = response.data!;
-    final newItems = [...getViewState().items, ...?response.data?.list];
+    final paginationData = response.paginationData!;
+    final newItems = [...getViewState().items, ...?response.paginationData?.list];
     paginationData.clearData();
 
     updateViewState(
