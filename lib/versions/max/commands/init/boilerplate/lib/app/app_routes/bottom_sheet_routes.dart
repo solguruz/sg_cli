@@ -20,7 +20,7 @@ class BottomSheetRoutes extends RouteConfig {
         config: const SelectCountryRoute(),
         blocProvider: BlocRouteProvider<SelectCountryBloc>(
           bloc: (context) => SelectCountryBloc(),
-          page: const SelectCountryBottomSheet(),
+          page: () => SelectCountryBottomSheet(), // ignore: prefer_const_constructors
         ),
       ),
     ];

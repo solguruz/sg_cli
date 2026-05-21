@@ -4,7 +4,7 @@ import 'package:max_arch/app/app_state.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
 class BlocRouteProvider<T extends BaseBloc> extends StatelessWidget {
-  final Widget page;
+  final Widget Function() page;
   final T Function(BuildContext context) bloc;
 
   const BlocRouteProvider({super.key, required this.page, required this.bloc});
@@ -17,7 +17,7 @@ class BlocRouteProvider<T extends BaseBloc> extends StatelessWidget {
         return bloc(blocContext)..attachContext(routeContext);
       },
       lazy: false,
-      child: page,
+      child: page(),
     );
   }
 }

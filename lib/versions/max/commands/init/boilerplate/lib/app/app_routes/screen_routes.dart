@@ -1,6 +1,6 @@
+import 'package:max_arch/app/app_routes/app_route_config.dart';
 import 'package:max_arch/app/navigation/app_route.dart';
 import 'package:max_arch/app/navigation/route_config.dart';
-import 'package:max_arch/app/app_routes/app_route_config.dart';
 import 'package:max_arch/core/utils/bloc/bloc_route_provider.dart';
 import 'package:max_arch/presentation/screens/home/logic/home_bloc.dart';
 import 'package:max_arch/presentation/screens/home/view/home_screen.dart';
@@ -20,7 +20,7 @@ class ScreenRoutes extends RouteConfig {
         config: const HomeRoute(),
         blocProvider: BlocRouteProvider<HomeBloc>(
           bloc: (context) => HomeBloc(),
-          page: const HomeScreen(),
+          page: () => HomeScreen(), // ignore: prefer_const_constructors
         ),
       ),
     ];

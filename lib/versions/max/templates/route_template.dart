@@ -14,7 +14,7 @@ String _generateRouteEntry(
 $indent    config: const ${className}Route(),
 $indent    blocProvider: BlocRouteProvider<${className}Bloc>(
 $indent      bloc: (context) => ${className}Bloc(),
-$indent      page: const $className${isBottomSheet ? 'BottomSheet' : isDialog ? 'Dialog' : 'Screen'}(),
+$indent      page: () => $className${isBottomSheet ? 'BottomSheet' : isDialog ? 'Dialog' : 'Screen'}(), // ignore: prefer_const_constructors
 $indent    ),
 $indent  ),''';
 }
