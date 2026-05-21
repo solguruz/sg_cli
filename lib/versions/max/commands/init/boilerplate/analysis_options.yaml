@@ -3,9 +3,10 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
   errors:
-    #    must_be_immutable: ignore
-    invalid_use_of_visible_for_testing_member: ignore
-    always_use_package_imports: warning
+    must_be_immutable: ignore # to ignore warnings for using Mutable widgets with Equatable
+    invalid_use_of_visible_for_testing_member: ignore # to avoid warnings: bloc emits called out of events
+    always_use_package_imports: warning # to force using the package imports
+    unused_element_parameter: ignore # to avoid for private widget keys warnings
 
 formatter:
   page_width: 180
@@ -14,8 +15,8 @@ formatter:
 
 linter:
   rules:
-    prefer_const_literals_to_create_immutables: true
-    prefer_const_constructors: true
-    prefer_const_declarations: true
-    avoid_redundant_argument_values: true
-    always_use_package_imports: true
+    prefer_const_literals_to_create_immutables: true # forcing const
+    prefer_const_constructors: true # forcing const
+    prefer_const_declarations: true # forcing const
+    avoid_redundant_argument_values: true # avoiding unnecessary arguments
+    always_use_package_imports: true # to force using the package imports
