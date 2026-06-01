@@ -13,10 +13,12 @@ void _setupFlavors() {
   try {
     final projectName = getModuleName();
     final packageName = _getBasePackageId();
+    final iosBundleId = _getIosBundleId();
     final appLabel = _getAppLabel();
 
     ConsoleLogger.info('Project: $projectName');
-    ConsoleLogger.info('Package ID: $packageName');
+    ConsoleLogger.info('Android Package ID: $packageName');
+    ConsoleLogger.info('iOS Bundle ID: $iosBundleId');
     ConsoleLogger.info('App Label: $appLabel');
     ConsoleLogger.blank();
 
@@ -47,7 +49,10 @@ void _setupFlavors() {
     _createFlavorDirectories();
 
     // Create iOS flavor configurations (pass appLabel!)
-    _createIOSFlavorConfigs(packageName, appLabel);
+    _createIOSFlavorConfigs(iosBundleId, appLabel);
+
+    // Create iOS build configurations and Xcode schemes
+    _setupIosBuildConfigurations(iosBundleId, appLabel);
 
     // Create Android Studio run configurations
     _createAndroidStudioRunConfigs();
@@ -59,7 +64,7 @@ void _setupFlavors() {
     ConsoleLogger.list(['dev   - Package: $packageName.dev', 'stage - Package: $packageName.stage', 'prod  - Package: $packageName']);
     ConsoleLogger.blank();
     ConsoleLogger.info('iOS Bundle IDs configured:');
-    ConsoleLogger.list(['dev   - Bundle ID: $packageName.dev', 'stage - Bundle ID: $packageName.stage', 'prod  - Bundle ID: $packageName']);
+    ConsoleLogger.list(['dev   - Bundle ID: $iosBundleId.dev', 'stage - Bundle ID: $iosBundleId.stage', 'prod  - Bundle ID: $iosBundleId']);
     ConsoleLogger.blank();
     ConsoleLogger.info('Flavor directories created:');
     ConsoleLogger.list(['android/app/src/dev/', 'android/app/src/stage/', 'android/app/src/prod/']);

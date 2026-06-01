@@ -11,9 +11,13 @@ Future<void> setupFirebaseAuto() async {
     print('');
 
     // Get package name and project name
-    final packageName = _getBasePackageId();
+    final androidPackageName = _getBasePackageId();
+    final iosBundleId = _getIosBundleId();
     final projectName = getModuleName();
-    print('${ConsoleSymbols.id}Package: $packageName');
+    print('${ConsoleSymbols.id}Android Package: $androidPackageName');
+    if (iosBundleId != androidPackageName) {
+      print('${ConsoleSymbols.id}iOS Bundle ID:   $iosBundleId');
+    }
     print('');
     print('');
 
@@ -29,11 +33,11 @@ Future<void> setupFirebaseAuto() async {
       print('${ConsoleSymbols.checkmark}Detected flavor-based project');
       print('  Setting up Firebase for flavors: dev, stage, prod');
       print('');
-      await _setupFirebaseAutoFlavored(packageName, projectName);
+      await _setupFirebaseAutoFlavored(androidPackageName, iosBundleId, projectName);
     } else {
       print('${ConsoleSymbols.info}No flavors detected - setting up single Firebase configuration');
       print('');
-      await _setupFirebaseAutoSingle(packageName, projectName);
+      await _setupFirebaseAutoSingle(androidPackageName, iosBundleId, projectName);
     }
   } catch (e) {
     print('${ConsoleSymbols.error}Error during Firebase setup: $e');
@@ -68,7 +72,7 @@ bool _checkPrerequisites() {
 /// Check if FlutterFire CLI is installed
 bool _isFlutterFireInstalled() {
   try {
-    final result = Process.runSync('flutterfire', ['--version']);
+    final result = Process.runSync('flutterfire', ['--version'], runInShell: true);
     return result.exitCode == 0;
   } catch (e) {
     return false;
@@ -78,7 +82,7 @@ bool _isFlutterFireInstalled() {
 /// Check if Firebase CLI is installed
 bool _isFirebaseCliInstalled() {
   try {
-    final result = Process.runSync('firebase', ['--version']);
+    final result = Process.runSync('firebase', ['--version'], runInShell: true);
     return result.exitCode == 0;
   } catch (e) {
     return false;
@@ -86,7 +90,7 @@ bool _isFirebaseCliInstalled() {
 }
 
 /// Setup Firebase for flavored projects using FlutterFire CLI
-Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) async {
+Future<void> _setupFirebaseAutoFlavored(String androidPackageName, String iosBundleId, String projectName) async {
   print('${ConsoleSymbols.clipboard}Setting up Firebase for flavored project...');
   print('');
 
@@ -114,11 +118,11 @@ Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) 
   print('${ConsoleSymbols.success}Found ${apps.length} app(s) in project');
   print('');
 
-  // Step 3: Check which flavor apps exist
+  // Step 3: Check which flavor apps exist (Android and iOS may have different package names)
   final flavors = [
-    {'name': 'dev', 'package': '$packageName.dev'},
-    {'name': 'stage', 'package': '$packageName.stage'},
-    {'name': 'prod', 'package': packageName},
+    {'name': 'dev', 'androidPackage': '$androidPackageName.dev', 'iosBundleId': '$iosBundleId.dev'},
+    {'name': 'stage', 'androidPackage': '$androidPackageName.stage', 'iosBundleId': '$iosBundleId.stage'},
+    {'name': 'prod', 'androidPackage': androidPackageName, 'iosBundleId': iosBundleId},
   ];
 
   final missingApps = <String>[];
@@ -126,20 +130,37 @@ Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) 
 
   for (final flavor in flavors) {
     final flavorName = flavor['name']!;
-    final flavorPackage = flavor['package']!;
+    final flavorAndroidPackage = flavor['androidPackage']!;
+    final flavorIosBundleId = flavor['iosBundleId']!;
 
-    // Check if app with this package name exists
-    final appExists = apps.any((app) {
-      final appPackage = app['packageName'] ?? app['bundleId'] ?? '';
-      return appPackage == flavorPackage;
+    // Check if Android app exists
+    final androidExists = apps.any((app) {
+      final appPackage = app['namespace'] ?? app['packageName'] ?? '';
+      final platform = app['platform'] ?? '';
+      return platform == 'ANDROID' && appPackage == flavorAndroidPackage;
     });
 
-    if (appExists) {
+    // Check if iOS app exists
+    final iosExists = apps.any((app) {
+      final appPackage = app['namespace'] ?? app['bundleId'] ?? '';
+      final platform = app['platform'] ?? '';
+      return platform == 'IOS' && appPackage == flavorIosBundleId;
+    });
+
+    final missing = <String>[];
+    if (!androidExists) missing.add('Android ($flavorAndroidPackage)');
+    if (!iosExists) missing.add('iOS ($flavorIosBundleId)');
+
+    if (missing.isEmpty) {
       existingApps.add(flavor);
-      print('${ConsoleSymbols.checkmark}$flavorName: Found app with package $flavorPackage');
+      print('${ConsoleSymbols.checkmark}$flavorName: Found Android ($flavorAndroidPackage) & iOS ($flavorIosBundleId)');
+    } else if (androidExists || iosExists) {
+      // At least one platform exists, can still proceed
+      existingApps.add(flavor);
+      print('${ConsoleSymbols.warning}$flavorName: Missing ${missing.join(' & ')}');
     } else {
-      missingApps.add('$flavorName ($flavorPackage)');
-      print('${ConsoleSymbols.cross}$flavorName: Missing app with package $flavorPackage');
+      missingApps.addAll(missing.map((m) => '$flavorName: $m'));
+      print('${ConsoleSymbols.cross}$flavorName: Missing Android ($flavorAndroidPackage) & iOS ($flavorIosBundleId)');
     }
   }
 
@@ -174,7 +195,8 @@ Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) 
   // Step 5: Generate configs for existing apps
   for (final flavor in existingApps) {
     final flavorName = flavor['name']!;
-    final flavorPackage = flavor['package']!;
+    final flavorAndroidPackage = flavor['androidPackage']!;
+    final flavorIosBundleId = flavor['iosBundleId']!;
 
     print('═══════════════════════════════════════════════════════════════');
     print('${ConsoleSymbols.wrench}Configuring Firebase for ${flavorName.toUpperCase()} flavor');
@@ -184,7 +206,8 @@ Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) 
     if (!await _runFlutterFireConfigureWithProject(
       selectedProject['projectId'],
       flavorName,
-      flavorPackage,
+      flavorAndroidPackage,
+      flavorIosBundleId,
     )) {
       print('${ConsoleSymbols.warning}Failed to configure Firebase for $flavorName');
     }
@@ -197,7 +220,7 @@ Future<void> _setupFirebaseAutoFlavored(String packageName, String projectName) 
   _injectFirebaseInitialization(projectName, true);
 
   // Show success message
-  _showSuccessMessage(true, packageName);
+  _showSuccessMessage(true, androidPackageName);
 }
 
 /// Select Firebase project from list
@@ -303,14 +326,12 @@ Future<List<Map<String, dynamic>>?> _getFirebaseApps(String projectId) async {
 
     final data = jsonDecode(result.stdout.toString());
 
-    // Combine Android and iOS apps
+    // Firebase CLI wraps response in {status: "success", result: [...]}
+    // Each app has: platform (ANDROID/IOS), namespace (package/bundle id)
     final apps = <Map<String, dynamic>>[];
 
-    if (data['android'] != null) {
-      apps.addAll((data['android'] as List).cast<Map<String, dynamic>>());
-    }
-    if (data['ios'] != null) {
-      apps.addAll((data['ios'] as List).cast<Map<String, dynamic>>());
+    if (data['result'] != null && data['result'] is List) {
+      apps.addAll((data['result'] as List).cast<Map<String, dynamic>>());
     }
 
     return apps;
@@ -320,52 +341,84 @@ Future<List<Map<String, dynamic>>?> _getFirebaseApps(String projectId) async {
   }
 }
 
-/// Run FlutterFire configure with specific project
+/// Check if iOS has flavor-specific build configurations (e.g., "Debug dev")
+bool _hasIosFlavorBuildConfig(String flavor) {
+  final pbxprojFile = File('ios/Runner.xcodeproj/project.pbxproj');
+  if (!pbxprojFile.existsSync()) return false;
+  final content = pbxprojFile.readAsStringSync();
+  return content.contains('Debug $flavor') || content.contains('Debug-$flavor');
+}
+
+/// Run FlutterFire configure for all build configurations of a flavor.
+/// Runs 3 times per flavor (Debug/Release/Profile) to register all
+/// iOS build configurations in firebase.json.
 Future<bool> _runFlutterFireConfigureWithProject(
   String projectId,
   String flavor,
-  String packageName,
+  String androidPackageName,
+  String iosBundleId,
 ) async {
-  try {
+  final hasFlavorBuildConfig = _hasIosFlavorBuildConfig(flavor);
+
+  // iOS build config types to register
+  final iosBuildConfigTypes = hasFlavorBuildConfig ? ['Debug', 'Release', 'Profile'] : ['Debug'];
+
+  var allSucceeded = true;
+
+  for (final buildConfigType in iosBuildConfigTypes) {
+    final iosBuildConfig = hasFlavorBuildConfig ? '$buildConfigType $flavor' : buildConfigType;
+
     final args = [
       'configure',
       '--project=$projectId',
       '--out=lib/firebase_options_$flavor.dart',
-      '--ios-bundle-id=$packageName',
-      '--android-package-name=$packageName',
+      '--ios-bundle-id=$iosBundleId',
+      '--ios-build-config=$iosBuildConfig',
+      '--ios-out=ios/config/$flavor/GoogleService-Info.plist',
+      '--android-package-name=$androidPackageName',
+      '--android-out=android/app/src/$flavor/google-services.json',
       '--yes', // Auto-confirm
     ];
 
     print('${ConsoleSymbols.loading}Running: flutterfire ${args.join(' ')}');
     print('');
 
-    final process = await Process.start(
-      'flutterfire',
-      args,
-      mode: ProcessStartMode.inheritStdio,
-    );
+    try {
+      final process = await Process.start(
+        'flutterfire',
+        args,
+        mode: ProcessStartMode.inheritStdio,
+      );
 
-    final exitCode = await process.exitCode;
+      final exitCode = await process.exitCode;
 
-    if (exitCode == 0) {
-      print('${ConsoleSymbols.success}Firebase configured successfully for $flavor');
-      return true;
-    } else {
-      print('${ConsoleSymbols.error}Configuration failed');
-      return false;
+      if (exitCode == 0) {
+        print('${ConsoleSymbols.success}Firebase configured for $iosBuildConfig');
+      } else {
+        print('${ConsoleSymbols.error}Configuration failed for $iosBuildConfig');
+        allSucceeded = false;
+      }
+    } catch (e) {
+      print('${ConsoleSymbols.error}Error: $e');
+      allSucceeded = false;
     }
-  } catch (e) {
-    print('${ConsoleSymbols.error}Error: $e');
-    return false;
+
+    print('');
   }
+
+  if (allSucceeded) {
+    print('${ConsoleSymbols.success}Firebase configured successfully for $flavor (all build configurations)');
+  }
+
+  return allSucceeded;
 }
 
 /// Setup Firebase for non-flavored projects using FlutterFire CLI
-Future<void> _setupFirebaseAutoSingle(String packageName, String projectName) async {
+Future<void> _setupFirebaseAutoSingle(String androidPackageName, String iosBundleId, String projectName) async {
   print('${ConsoleSymbols.clipboard}Prerequisites:');
   print('   You need to have created a Firebase project in Firebase Console with:');
-  print('${ConsoleSymbols.checkmark}Android app with package name: $packageName');
-  print('${ConsoleSymbols.checkmark}iOS app with bundle ID: $packageName');
+  print('${ConsoleSymbols.checkmark}Android app with package name: $androidPackageName');
+  print('${ConsoleSymbols.checkmark}iOS app with bundle ID: $iosBundleId');
   print('');
 
   // Ask user if they've completed the prerequisites
@@ -397,7 +450,7 @@ Future<void> _setupFirebaseAutoSingle(String packageName, String projectName) as
   print('${ConsoleSymbols.wrench}Running FlutterFire CLI...');
   print('');
 
-  if (!await _runFlutterFireConfigure('', packageName)) {
+  if (!await _runFlutterFireConfigure('', androidPackageName)) {
     print('${ConsoleSymbols.warning}Failed to configure Firebase');
     print('   Please configure manually using:');
     print('   flutterfire configure');
@@ -410,7 +463,7 @@ Future<void> _setupFirebaseAutoSingle(String packageName, String projectName) as
   _injectFirebaseInitialization(projectName, false);
 
   // Show success message
-  _showSuccessMessage(false, packageName);
+  _showSuccessMessage(false, androidPackageName);
 }
 
 /// Run FlutterFire configure command

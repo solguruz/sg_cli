@@ -52,3 +52,25 @@ String _getBasePackageId() {
   print('${ConsoleSymbols.warning}  Could not find package ID in build.gradle files, using default');
   return 'com.example.app';
 }
+
+/// Get iOS bundle identifier from project.pbxproj
+/// Falls back to Android package ID if not found
+String _getIosBundleId() {
+  final pbxprojFile = File('ios/Runner.xcodeproj/project.pbxproj');
+  if (pbxprojFile.existsSync()) {
+    final content = pbxprojFile.readAsStringSync();
+
+    // Match PRODUCT_BUNDLE_IDENTIFIER excluding test targets (RunnerTests)
+    final matches = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER\s*=\s*([^;]+);').allMatches(content);
+    for (final match in matches) {
+      final bundleId = match.group(1)!.trim();
+      // Skip test targets and variable references
+      if (!bundleId.contains('RunnerTests') && !bundleId.contains('\$(')) {
+        return bundleId;
+      }
+    }
+  }
+
+  // Fallback to Android package name
+  return _getBasePackageId();
+}
