@@ -58,7 +58,7 @@ class SliverGridMaxExtentStateWithFilterWidget<B extends StateStreamable<S>, S, 
   Widget build(BuildContext context) {
     return _SliverGridStateWithFilterWidget<B, S, I, F>(
       isExpanded: isExpanded,
-      stateSelector: stateSelector,
+      listStateSelector: stateSelector,
       itemBuilder: itemBuilder,
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: maxCrossAxisExtent,

@@ -8,7 +8,7 @@ part of '../grid.dart';
 class _SliverGridStateWithFilterWidget<B extends StateStreamable<S>, S, I, F extends FilterModel> extends StatelessWidget {
   const _SliverGridStateWithFilterWidget({
     super.key,
-    required this.stateSelector,
+    required this.listStateSelector,
     required this.itemBuilder,
     required this.gridDelegate,
     this.onRetryError,
@@ -27,7 +27,7 @@ class _SliverGridStateWithFilterWidget<B extends StateStreamable<S>, S, I, F ext
     required this.padding,
   });
 
-  final ListStateWithFilter<I, F> Function(S state) stateSelector;
+  final ListStateWithFilter<I, F> Function(S state) listStateSelector;
 
   final Widget Function(BuildContext context, I item, int index) itemBuilder;
 
@@ -56,7 +56,7 @@ class _SliverGridStateWithFilterWidget<B extends StateStreamable<S>, S, I, F ext
   @override
   Widget build(BuildContext context) {
     return BlocSelector<B, S, ListStateWithFilter<I, F>>(
-      selector: stateSelector,
+      selector: listStateSelector,
       builder: (context, listState) {
         return SliverAnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
@@ -120,14 +120,19 @@ class _SliverGridStateWithFilterWidget<B extends StateStreamable<S>, S, I, F ext
                       sliver: SliverMainAxisGroup(
                         slivers: [
                           // Grid content
-                          _SliverGridFilterContent<I, F>(
-                            listState: listState,
-                            itemBuilder: itemBuilder,
-                            gridDelegate: gridDelegate,
-                            addAutomaticKeepAlives: addAutomaticKeepAlives,
-                            addRepaintBoundaries: addRepaintBoundaries,
-                            addSemanticIndexes: addSemanticIndexes,
-                            onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                          BlocSelector<B, S, ({List<I> items, F filter})>(
+                            selector: (state) => (items: listStateSelector(state).items, filter: listStateSelector(state).filter),
+                            builder: (context, listAndData) {
+                              return _SliverGridFilterContent<I, F>(
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                gridDelegate: gridDelegate,
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                              );
+                            },
                           ),
 
                           if (listState.canLoadMore) const SliverToBoxAdapter(child: CommonLoader()),

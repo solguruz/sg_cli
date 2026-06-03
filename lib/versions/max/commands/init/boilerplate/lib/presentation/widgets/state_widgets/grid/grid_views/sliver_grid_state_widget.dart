@@ -104,14 +104,19 @@ class _SliverGridStateWidget<B extends StateStreamable<S>, S, I> extends Statele
                       padding: padding,
                       sliver: SliverMainAxisGroup(
                         slivers: [
-                          _SliverGridContent<I>(
-                            listState: listState,
-                            itemBuilder: itemBuilder,
-                            gridDelegate: gridDelegate,
-                            addAutomaticKeepAlives: addAutomaticKeepAlives,
-                            addRepaintBoundaries: addRepaintBoundaries,
-                            addSemanticIndexes: addSemanticIndexes,
-                            onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                          BlocSelector<B, S, List<I>>(
+                            selector: (state) => listStateSelector(state).items,
+                            builder: (context, listAndData) {
+                              return _SliverGridContent<I>(
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                gridDelegate: gridDelegate,
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                              );
+                            },
                           ),
 
                           if (listState.canLoadMore) const SliverToBoxAdapter(child: CommonLoader()),

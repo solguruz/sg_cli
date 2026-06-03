@@ -60,7 +60,7 @@ class SliverGridFixedStateWithFilterWidget<B extends StateStreamable<S>, S, I, F
     return _SliverGridStateWithFilterWidget<B, S, I, F>(
       padding: padding,
       isExpanded: isExpanded,
-      stateSelector: stateSelector,
+      listStateSelector: stateSelector,
       itemBuilder: itemBuilder,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,

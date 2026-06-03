@@ -4,7 +4,7 @@ class SliverListStateWithFilterWidget<B extends StateStreamable<S>, S, I, F exte
   /// < Bloc, State, ItemType, FilterType >
   const SliverListStateWithFilterWidget({
     super.key,
-    required this.stateSelector,
+    required this.listStateSelector,
     required this.itemBuilder,
     this.onRetryError,
     this.onRetryEmpty,
@@ -23,7 +23,7 @@ class SliverListStateWithFilterWidget<B extends StateStreamable<S>, S, I, F exte
     this.padding = EdgeInsets.zero,
   });
 
-  final ListStateWithFilter<I, F> Function(S state) stateSelector;
+  final ListStateWithFilter<I, F> Function(S state) listStateSelector;
   final Widget Function(BuildContext context, I item, int index) itemBuilder;
   final Widget Function(BuildContext, int)? separatorBuilder;
 
@@ -49,7 +49,7 @@ class SliverListStateWithFilterWidget<B extends StateStreamable<S>, S, I, F exte
   @override
   Widget build(BuildContext context) {
     return BlocSelector<B, S, ListStateWithFilter<I, F>>(
-      selector: stateSelector,
+      selector: listStateSelector,
       builder: (context, listState) {
         return SliverAnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
@@ -108,25 +108,30 @@ class SliverListStateWithFilterWidget<B extends StateStreamable<S>, S, I, F exte
                                   onRetry: onRetryEmpty,
                                 ),
                           )
-                  : separatorBuilder != null
-                  ? _SliverListFilterWithSeparators<I, F>(
-                      listState: listState,
-                      itemBuilder: itemBuilder,
-                      separatorBuilder: separatorBuilder!,
-                      onLoadMore: () => onLoadMore?.call(context.read<B>().state),
-                      addAutomaticKeepAlives: addAutomaticKeepAlives,
-                      addRepaintBoundaries: addRepaintBoundaries,
-                      addSemanticIndexes: addSemanticIndexes,
-                      padding: padding,
-                    )
-                  : _SliverListFilterContent<I, F>(
-                      listState: listState,
-                      itemBuilder: itemBuilder,
-                      onLoadMore: () => onLoadMore?.call(context.read<B>().state),
-                      addAutomaticKeepAlives: addAutomaticKeepAlives,
-                      addRepaintBoundaries: addRepaintBoundaries,
-                      addSemanticIndexes: addSemanticIndexes,
-                      padding: padding,
+                  : BlocSelector<B, S, ({List<I> items, F filter})>(
+                      selector: (state) => (items: listStateSelector(state).items, filter: listStateSelector(state).filter),
+                      builder: (context, listAndData) {
+                        return separatorBuilder != null
+                            ? _SliverListFilterWithSeparators<I, F>(
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                separatorBuilder: separatorBuilder!,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                padding: padding,
+                              )
+                            : _SliverListFilterContent<I, F>(
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                padding: padding,
+                              );
+                      },
                     ),
           },
         );
