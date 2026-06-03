@@ -548,7 +548,7 @@ AuthButton(
 ## 📊 State Widgets
 
 See dedicated docs:
-- [State Widgets](state-widgets.md) — `DataStateWidget`, `SliverListStateWidget`, `SliverGridStateWidget`
+- [State Widgets](state-widgets.md) — `DataStateWidget`, `DataStateWithFilterWidget`, `SliverListStateWidget`, `SliverGridStateWidget`
 - [State Handlers](state-handlers.md) — How data flows into these widgets
 
 ---

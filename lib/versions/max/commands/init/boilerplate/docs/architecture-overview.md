@@ -78,7 +78,7 @@ lib/
     ├── dialogs/                 # Same structure as screens
     └── widgets/                 # Shared widgets
         ├── app_button/
-        ├── state_widgets/       # DataStateWidget, SliverListStateWidget
+        ├── state_widgets/       # DataStateWidget, DataStateWithFilterWidget, SliverListStateWidget
         ├── reactor/             # Reactive + Reactor widgets
         ├── text_field/
         └── ...

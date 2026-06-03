@@ -30,6 +30,7 @@ State widgets are **smart UI components** that look at your ViewState's `Process
 | Widget | Use For |
 |--------|---------|
 | `DataStateWidget` | Single object screens (profile, detail, settings) |
+| `DataStateWithFilterWidget` | Single object screens that also carry an active filter |
 | `SliverListStateWidget` | Scrollable lists with optional pagination |
 | `SliverListStateWithFilterWidget` | Lists with filter support |
 | `SliverGridFixedStateWidget` | Grids with fixed column count |
@@ -42,12 +43,11 @@ State widgets are **smart UI components** that look at your ViewState's `Process
 
 **File location:** `lib/presentation/widgets/state_widgets/general/data_state_widget.dart`
 
-`DataStateWidget` uses `BlocSelector` under the hood — you tell it how to extract the ViewState and the data from your BLoC state using selector functions.
+`DataStateWidget` uses `BlocSelector` under the hood — you tell it how to extract the `DataState` from your BLoC state.
 
 ```dart
 DataStateWidget<ProfileBloc, ProfileState, UserModel>(
-  viewStateSelector: (state) => state.profileState,
-  dataSelector: (state) => state.profileState.data!,
+  dataStateSelector: (state) => state.profileState,
   onRetryError: () => bloc.add(const LoadProfileEvent()),
   child: (user) {
     return Column(
@@ -80,13 +80,12 @@ DataStateWidget<B,           S,              D>
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `viewStateSelector` | `DataState<D> Function(S state)` | Yes | Extracts the ViewState from BLoC state |
-| `dataSelector` | `D Function(S state)` | Yes | Extracts the data when state is success |
-| `child` | `Widget Function(D data)` | Yes | Builds your UI with the loaded data |
+| `dataStateSelector` | `DataState<D> Function(S state)` | Yes | Extracts the `DataState` from BLoC state |
+| `child` | `Widget Function(D data)` | Yes | Builds your UI with the loaded data (non-nullable) |
 | `onRetryError` | `VoidCallback?` | No | Called when user taps retry on error screen |
 | `onRetryEmpty` | `VoidCallback?` | No | Called when user taps retry on empty screen |
-| `emptyTitle` | `String Function(B, D)?` | No | Custom empty state title |
-| `emptySubtitle` | `String? Function(B, D)?` | No | Custom empty state subtitle |
+| `emptyTitle` | `String Function(B, D?)?` | No | Custom empty state title |
+| `emptySubtitle` | `String? Function(B, D?)?` | No | Custom empty state subtitle |
 | `loaderView` | `Widget?` | No | Custom loader (default: `CommonLoader`) |
 | `errorView` | `Widget?` | No | Custom error widget (default: `ErrorView`) |
 | `emptyView` | `Widget?` | No | Custom empty widget (default: `EmptyView`) |
@@ -94,18 +93,71 @@ DataStateWidget<B,           S,              D>
 ### Custom Loading/Error/Empty Views
 
 ```dart
-DataStateWidget<ProfileBloc, ProfileState, DataState<UserModel>, UserModel>(
-  viewStateSelector: (state) => state.profileState,
-  dataSelector: (state) => state.profileState.data!,
+DataStateWidget<ProfileBloc, ProfileState, UserModel>(
+  dataStateSelector: (state) => state.profileState,
   onRetryError: () => bloc.add(const LoadProfileEvent()),
-  loaderView: const Center(child: Text('Loading profile...')),  // custom loader
-  errorView: const Center(child: Text('Oops!')),                // custom error
-  emptyView: const Center(child: Text('No profile found')),     // custom empty
+  loaderView: const Center(child: Text('Loading profile...')),
+  errorView: const Center(child: Text('Oops!')),
+  emptyView: const Center(child: Text('No profile found')),
   child: (user) => Text(user.name),
 )
 ```
 
-## 2. SliverListStateWidget
+## 2. DataStateWithFilterWidget
+
+**Use when:** Showing a single object that also carries an active filter — i.e. your BLoC state holds a `DataStateWithFilter<D, F>` field.
+
+**File location:** `lib/presentation/widgets/state_widgets/general/data_state_with_filter_widget.dart`
+
+The internal logic is identical to `DataStateWidget`. The only difference is the selector returns `DataStateWithFilter<D, F>` instead of `DataState<D>`, which lets the widget react to filter changes alongside data changes.
+
+```dart
+DataStateWithFilterWidget<SearchBloc, SearchState, SearchResultModel, SearchFilter>(
+  dataStateSelector: (state) => state.searchResultState,
+  onRetryError: () => bloc.add(const SearchLoadEvent()),
+  child: (result) {
+    return Column(
+      children: [
+        Text('Results for: ${result.query}'),
+        Text('${result.items.length} items'),
+      ],
+    );
+  },
+)
+```
+
+### Generic Type Parameters
+
+```
+DataStateWithFilterWidget<B,           S,              D,                   F>
+                          │            │               │                    │
+                          │            │               │                    └── F = Filter model (SearchFilter) — extends FilterModel
+                          │            │               └──────────────────────── D = Data model (SearchResultModel)
+                          │            └────────────────────────────────────────── S = BLoC State (SearchState)
+                          └─────────────────────────────────────────────────────── B = BLoC (SearchBloc)
+```
+
+### Key Parameters
+
+Same as `DataStateWidget` except the selector type:
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `dataStateSelector` | `DataStateWithFilter<D, F> Function(S state)` | Yes | Extracts the `DataStateWithFilter` from BLoC state |
+| `child` | `Widget Function(D data)` | Yes | Builds your UI with the loaded data (non-nullable) |
+| `onRetryError` | `VoidCallback?` | No | Called when user taps retry on error screen |
+| `onRetryEmpty` | `VoidCallback?` | No | Called when user taps retry on empty screen |
+| `emptyTitle` | `String Function(B, D?)?` | No | Custom empty state title |
+| `emptySubtitle` | `String? Function(B, D?)?` | No | Custom empty state subtitle |
+| `loaderView` | `Widget?` | No | Custom loader (default: `CommonLoader`) |
+| `errorView` | `Widget?` | No | Custom error widget (default: `ErrorView`) |
+| `emptyView` | `Widget?` | No | Custom empty widget (default: `EmptyView`) |
+
+### When to use DataStateWithFilterWidget vs DataStateWidget
+
+Use `DataStateWithFilterWidget` when your BLoC uses `FilteredDataHandler` — it manages a `DataStateWithFilter<D, F>` field and the widget must rebuild on filter changes. For plain `BasicDataHandler` with `DataState<D>`, use `DataStateWidget`.
+
+## 3. SliverListStateWidget
 
 **Use when:** Showing a scrollable list of items, optionally with pagination.
 
@@ -195,7 +247,7 @@ SliverListStateWidget<CountryBloc, CountryState, CountryModel>(
 )
 ```
 
-## 3. SliverListStateWithFilterWidget
+## 4. SliverListStateWithFilterWidget
 
 **Use when:** List with a filter model (e.g., category filter, sort options).
 
@@ -203,7 +255,7 @@ Same as `SliverListStateWidget` but works with `ListStateWithFilter<I, F>` and a
 
 **File location:** `lib/presentation/widgets/state_widgets/list/sliver_list_state_with_filter_widget.dart`
 
-## 4. Grid Widgets
+## 5. Grid Widgets
 
 For grid layouts, use these variants:
 
