@@ -1,8 +1,6 @@
 part of 'general.dart';
 
 class DataStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidget {
-  /// Universal ViewState widget
-  ///
   /// < Bloc, State, DataType >
   const DataStateWidget({
     super.key,
