@@ -7,7 +7,6 @@ class DataStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
   const DataStateWidget({
     super.key,
     required this.dataStateSelector,
-    required this.dataSelector,
     required this.child,
     this.onRetryError,
     this.onRetryEmpty,
@@ -20,8 +19,7 @@ class DataStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
   });
 
   final DataState<D> Function(S state) dataStateSelector;
-  final D? Function(S state) dataSelector;
-  final Widget Function(D? data) child;
+  final Widget Function(D data) child;
   final VoidCallback? onRetryError;
   final VoidCallback? onRetryEmpty;
   final String Function(B bloc, D? data)? emptyTitle;
@@ -48,9 +46,9 @@ class DataStateWidget<B extends StateStreamable<S>, S, D> extends StatelessWidge
                     svgPath: svgPath?.call(context.read<B>(), null),
                   ),
             ProcessState.success => BlocSelector<B, S, D?>(
-              selector: dataSelector,
+              selector: (state) => dataStateSelector(state).data,
               builder: (context, data) {
-                if (viewState.hasData) return child(data);
+                if (viewState.hasData) return child(data as D);
 
                 final bloc = context.read<B>();
                 return emptyView ??

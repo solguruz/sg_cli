@@ -136,27 +136,32 @@ class SliverListStateWidget<B extends StateStreamable<S>, S, I> extends Stateles
                                   onRetry: onRetryEmpty,
                                 ),
                           )
-                  : separatorBuilder != null
-                  ? _SliverListWithSeparators<I>(
-                      items: filteredItems,
-                      listState: listState,
-                      itemBuilder: itemBuilder,
-                      separatorBuilder: separatorBuilder!,
-                      onLoadMore: () => onLoadMore?.call(context.read<B>().state),
-                      addAutomaticKeepAlives: addAutomaticKeepAlives,
-                      addRepaintBoundaries: addRepaintBoundaries,
-                      addSemanticIndexes: addSemanticIndexes,
-                      padding: padding,
-                    )
-                  : _SliverListContent<I>(
-                      items: filteredItems,
-                      listState: listState,
-                      itemBuilder: itemBuilder,
-                      onLoadMore: () => onLoadMore?.call(context.read<B>().state),
-                      addAutomaticKeepAlives: addAutomaticKeepAlives,
-                      addRepaintBoundaries: addRepaintBoundaries,
-                      addSemanticIndexes: addSemanticIndexes,
-                      padding: padding,
+                  : BlocSelector<B, S, List<I>>(
+                      selector: (state) => listStateSelector(state).items,
+                      builder: (context, list) {
+                        return separatorBuilder != null
+                            ? _SliverListWithSeparators<I>(
+                                items: filteredItems,
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                separatorBuilder: separatorBuilder!,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                padding: padding,
+                              )
+                            : _SliverListContent<I>(
+                                items: filteredItems,
+                                listState: listState,
+                                itemBuilder: itemBuilder,
+                                onLoadMore: () => onLoadMore?.call(context.read<B>().state),
+                                addAutomaticKeepAlives: addAutomaticKeepAlives,
+                                addRepaintBoundaries: addRepaintBoundaries,
+                                addSemanticIndexes: addSemanticIndexes,
+                                padding: padding,
+                              );
+                      },
                     ),
           },
         );
