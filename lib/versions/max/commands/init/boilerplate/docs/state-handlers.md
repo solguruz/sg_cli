@@ -85,7 +85,7 @@ These letters appear everywhere in handlers and widgets. Learn them once:
 | `B` | BLoC class | `ProfileBloc` |
 | `S` | BLoC State class | `ProfileState` |
 | `D` | **D**ata model — the single object inside `NormalResponse<D>` and `DataState<D>` | `UserModel` |
-| `I` | **I**tem model — one element of a list inside `PaginationResponse<I>` and `ListState<I>` | `ProductModel` |
+| `I` | **I**tem model — one element of a list inside `ListResponse<I>` and `ListState<I>` | `ProductModel` |
 | `F` | **F**ilter model — extends `FilterModel`, used by filtered handlers | `ProductFilter` |
 
 | Handler | Use When | State Type |
@@ -263,7 +263,7 @@ BasicListHandler<I>({
   required BaseBloc bloc,
   required ListState<I> Function() getViewState,
   required void Function(ListState<I>) updateViewState,
-  required Future<PaginationResponse<I>> Function() repositoryCall,
+  required Future<ListResponse<I>> Function() repositoryCall,
 })
 ```
 
@@ -290,7 +290,7 @@ PaginatedListHandler<I>({
   required BaseBloc bloc,
   required ListState<I> Function() getViewState,
   required void Function(ListState<I>) updateViewState,
-  required Future<PaginationResponse<I>> Function() repositoryCall,
+  required Future<ListResponse<I>> Function() repositoryCall,
   required dynamic Function() loadMoreEvent,   // event to fire for next page
 })
 ```
@@ -401,7 +401,7 @@ SliverListStateWidget<ProductListBloc, ProductListState, ProductModel>(
 
 ```
 1. Create your Model (e.g., ProductModel with fromJson)
-2. Create your Repository method (returns NormalResponse<D> for single objects, PaginationResponse<I> for lists)
+2. Create your Repository method (returns NormalResponse<D> for single objects, ListResponse<I> for lists)
 3. Generate the screen with `sg create screen product_list`
 4. Add ViewState field to your BLoC state:
    - DataState<T> for single items

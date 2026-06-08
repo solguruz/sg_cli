@@ -8,8 +8,8 @@
 Repository (your code)
     ↓ calls ApiClient.instance
 RawResponse (raw parsed response)
-    ↓ .getNormalResponse() or .getPaginationResponse()
-NormalResponse<T> / PaginationResponse<T>
+    ↓ .getNormalResponse() or .getListResponse()
+NormalResponse<D> / ListResponse<I>
     ↓ returned to StateHandler
 StateHandler emits ViewState (loading → success/error)
 ```
@@ -20,7 +20,7 @@ StateHandler emits ViewState (loading → success/error)
 - `core/network/api/api_urls.dart` — All API endpoint URLs (`ApiLinks`)
 - `core/models/response/raw_response_model.dart` — Raw response parser
 - `core/models/response/normal_response_model.dart` — Single-object response
-- `core/models/response/pagination_response_model.dart` — Paginated list response
+- `core/models/response/list_response_model.dart` — List response (paginated or plain)
 
 ## 🔌 ApiClient
 
@@ -136,25 +136,25 @@ return apiData.getNormalResponse<UserModel>(
 - `data` — Parsed model (nullable `T?`)
 - `statusCode` — HTTP status code
 
-### PaginationResponse\<T\>
+### ListResponse\<I\>
 
-For paginated list responses. Created via `rawResponse.getPaginationResponse()`:
+For list responses (paginated or plain). Created via `rawResponse.getListResponse()`:
 
 ```dart
 final apiData = await ApiClient.instance.get(
   ApiLinks.users,
   queryParameters: paginationData.toJson(),
 );
-return apiData.getPaginationResponse<UserModel>(
+return apiData.getListResponse<UserModel>(
   dataParser: (data) => (data['data'] as List).map((e) => UserModel.fromJson(e)).toList(),
 );
-// Returns: PaginationResponse<UserModel>
+// Returns: ListResponse<UserModel>
 ```
 
 **Properties:**
 - `isSuccess` / `hasError` — Status flags
 - `message` — Server message
-- `paginationData` — `PaginationData<T>` containing:
+- `paginationData` — `PaginationData<I>` containing:
   - `list` — `List<T>?` of parsed items
   - `limit` — Page size
   - `offset` — Current offset
@@ -183,8 +183,8 @@ return apiData.getPaginationResponse<UserModel>(
 ```
 ApiClient catches Dio error
     ↓ returns RawResponse(isSuccess: false, message: "...")
-Repository calls .getNormalResponse() or .getPaginationResponse()
-    ↓ returns NormalResponse/PaginationResponse with hasError = true
+Repository calls .getNormalResponse() or .getListResponse()
+    ↓ returns NormalResponse/ListResponse with hasError = true
 StateHandler checks hasError
     ↓ emits error ViewState automatically
 DataStateWidget shows error UI
@@ -242,12 +242,12 @@ class OrderRepository {
     );
   }
 
-  static Future<PaginationResponse<OrderModel>> getOrders(PaginationData paginationData) async {
+  static Future<ListResponse<OrderModel>> getOrders(PaginationData paginationData) async {
     final apiData = await ApiClient.instance.get(
       ApiLinks.orders,
       queryParameters: paginationData.toJson(),
     );
-    return apiData.getPaginationResponse<OrderModel>(
+    return apiData.getListResponse<OrderModel>(
       dataParser: (data) => (data['data'] as List).map((e) => OrderModel.fromJson(e)).toList(),
     );
   }
@@ -301,7 +301,7 @@ dataParser: (data) => UserModel.fromJson(data['data']),
 
 **Why no safety checks?**
 
-The `getNormalResponse()` and `getPaginationResponse()` methods already handle errors smartly:
+The `getNormalResponse()` and `getListResponse()` methods already handle errors smartly:
 - API returned an error → `hasError` is `true`, your `dataParser` is **never even called**
 - Response body is null → handled before your parser runs
 - If your parser throws → the response is returned as a **failed call**

@@ -118,7 +118,7 @@ core/
 ├── local_storage/      ← SharedPreferences wrapper for saving data locally
 ├── localization/       ← Multi-language support (translations)
 ├── models/             ← Data classes (UserModel, etc.)
-│   ├── response/       ← API response wrappers (RawResponse, NormalResponse, PaginationResponse)
+│   ├── response/       ← API response wrappers (RawResponse, NormalResponse, ListResponse)
 │   └── view_states/    ← State models (DataState, ListState — used in BLoCs)
 ├── network/
 │   └── api/            ← Dio HTTP client, interceptors, API URLs

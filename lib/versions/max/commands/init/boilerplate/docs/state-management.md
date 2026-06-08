@@ -60,7 +60,7 @@ You don't use `ViewState` directly — you use `DataState` or `ListState` instea
 | Letter | Meaning | Example |
 |--------|---------|---------|
 | `D` | **D**ata model — the single object fetched via `NormalResponse<D>` | `UserModel` |
-| `I` | **I**tem model — one element of a list fetched via `PaginationResponse<I>` | `ProductModel` |
+| `I` | **I**tem model — one element of a list fetched via `ListResponse<I>` | `ProductModel` |
 | `F` | **F**ilter model — extends `FilterModel` | `ProductFilter` |
 
 ### DataState — For Single Objects

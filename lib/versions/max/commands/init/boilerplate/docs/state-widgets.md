@@ -9,7 +9,7 @@
 | `B` | BLoC class | `ProfileBloc` |
 | `S` | BLoC State class | `ProfileState` |
 | `D` | **D**ata model — the single object type in `DataState<D>` and `NormalResponse<D>` | `UserModel` |
-| `I` | **I**tem model — one element of a list in `ListState<I>` and `PaginationResponse<I>` | `ProductModel` |
+| `I` | **I**tem model — one element of a list in `ListState<I>` and `ListResponse<I>` | `ProductModel` |
 | `F` | **F**ilter model — extends `FilterModel`, used by filter widgets | `ProductFilter` |
 
 ## What Are State Widgets?
@@ -196,7 +196,7 @@ CustomScrollView(
 ```
 SliverListStateWidget<B,              S,                   I>
                       │              │                     │
-                      │              │                     └── I = Item model (ProductModel) — same I as PaginationResponse<I> and ListState<I>
+                      │              │                     └── I = Item model (ProductModel) — same I as ListResponse<I> and ListState<I>
                       │              └──────────────────────── S = BLoC State (ProductListState)
                       └─────────────────────────────────────── B = BLoC (ProductListBloc)
 ```

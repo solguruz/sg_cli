@@ -24,7 +24,7 @@ In the previous tutorial, you used `DataState<T>` + `BasicDataHandler` to fetch 
 | `DataState<T>` | `ListState<T>` |
 | `BasicDataHandler` | `PaginatedListHandler` |
 | `DataStateWidget` | `SliverListStateWidget` |
-| Returns `NormalResponse<D>` | Returns `PaginationResponse<I>` |
+| Returns `NormalResponse<D>` | Returns `ListResponse<I>` |
 
 The concepts are the same — the handler does all the work, you just tell it what to fetch and how to display it.
 
@@ -78,14 +78,14 @@ static const String getProducts = '/api/products';
 
 ```dart
 import 'package:max_arch/core/models/product_model.dart';
-import 'package:max_arch/core/models/response/pagination_response_model.dart';
+import 'package:max_arch/core/models/response/list_response_model.dart';
 import 'package:max_arch/core/network/api/api_client.dart';
 import 'package:max_arch/core/network/api/api_urls.dart';
 
 class ProductRepository {
   ProductRepository._();
 
-  static Future<PaginationResponse<ProductModel>> getProducts({
+  static Future<ListResponse<ProductModel>> getProducts({
     required int limit,
     required int offset,
     String? search,
@@ -98,7 +98,7 @@ class ProductRepository {
         if (search != null) 'search': search,
       },
     );
-    return rawResponse.getPaginationResponse<ProductModel>(
+    return rawResponse.getListResponse<ProductModel>(
       dataParser: (data) => (data['data'] as List).map((e) => ProductModel.fromJson(e)).toList(),
     );
   }
@@ -106,8 +106,8 @@ class ProductRepository {
 ```
 
 **What's different from the single-item repository:**
-- Instead of `NormalResponse<D>` + `getNormalResponse`, list repos return `PaginationResponse<I>` + `getPaginationResponse`
-- The `dataParser` returns a `List<I>` directly — pagination metadata (`limit`, `offset`, `total`) is parsed automatically by `getPaginationResponse`
+- Instead of `NormalResponse<D>` + `getNormalResponse`, list repos return `ListResponse<I>` + `getListResponse`
+- The `dataParser` returns a `List<I>` directly — pagination metadata (`limit`, `offset`, `total`) is parsed automatically by `getListResponse`
 - Query parameters include `limit` and `offset` for pagination, and `search` for filtering
 
 ## Step 3: Generate a Screen

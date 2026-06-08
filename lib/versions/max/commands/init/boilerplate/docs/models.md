@@ -17,7 +17,7 @@ core/
 │   │   ├── base_response_model.dart
 │   │   ├── raw_response_model.dart
 │   │   ├── normal_response_model.dart
-│   │   └── pagination_response_model.dart
+│   │   └── list_response_model.dart
 │   └── view_states/                 # BLoC state models
 │       ├── view_state.dart
 │       ├── data_state.dart
@@ -340,7 +340,7 @@ core/fake_models/
 See [Networking](networking.md) for detailed docs on:
 - `RawResponseModel` — Raw API response
 - `NormalResponseModel<T>` — Single object response
-- `PaginationResponseModel<T>` — Paginated list response
+- `ListResponseModel<I>` — List response (paginated or plain)
 
 ## 📊 ViewState Models
 

@@ -1,8 +1,8 @@
 import 'package:max_arch/core/models/response/base_response_model.dart';
 
-class NormalResponse<T> extends BaseResponseModel {
+class NormalResponse<D> extends BaseResponseModel {
   final String? message;
-  final T? data;
+  final D? data;
   final bool isSuccess;
   final int? statusCode;
 

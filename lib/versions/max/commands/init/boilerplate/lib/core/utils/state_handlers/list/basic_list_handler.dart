@@ -1,5 +1,5 @@
 import 'package:max_arch/core/enums/process_state.dart';
-import 'package:max_arch/core/models/response/pagination_response_model.dart';
+import 'package:max_arch/core/models/response/list_response_model.dart';
 import 'package:max_arch/core/models/view_states/list_state.dart';
 import 'package:max_arch/core/utils/bloc/base_bloc.dart';
 
@@ -17,7 +17,7 @@ class BasicListHandler<I> {
   final BaseBloc bloc;
   final ListState<I> Function() getViewState;
   final void Function(ListState<I> newViewState) updateViewState;
-  final Future<PaginationResponse<I>> Function() repositoryCall;
+  final Future<ListResponse<I>> Function() repositoryCall;
 
   Future<void> load({bool isSilent = false}) async {
     if (bloc.isClosed) return;

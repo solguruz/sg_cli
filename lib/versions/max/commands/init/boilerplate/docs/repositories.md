@@ -85,13 +85,13 @@ class ProductRepository {
     );
   }
 
-  // Paginated list response
-  static Future<PaginationResponse<ProductModel>> getProducts(PaginationData paginationData) async {
+  // List response (paginated)
+  static Future<ListResponse<ProductModel>> getProducts(PaginationData paginationData) async {
     final apiData = await ApiClient.instance.get(
       ApiLinks.products,
       queryParameters: paginationData.toJson(),
     );
-    return apiData.getPaginationResponse<ProductModel>(
+    return apiData.getListResponse<ProductModel>(
       dataParser: (data) => (data['data'] as List).map((e) => ProductModel.fromJson(e)).toList(),
     );
   }
@@ -170,7 +170,7 @@ dataParser: (data) => UserModel.fromJson(data['data']),
 
 **Why let exceptions happen?**
 
-The `getNormalResponse()` and `getPaginationResponse()` methods **already handle all error scenarios** before your parser even runs:
+The `getNormalResponse()` and `getListResponse()` methods **already handle all error scenarios** before your parser even runs:
 - API returned an error → `hasError` is `true`, `dataParser` is **never called**
 - Response body is null → handled before parsing
 - If your parser still crashes → the response is returned as a **failed call** with the error
@@ -188,7 +188,7 @@ Both should crash loudly during development. The pipeline catches the exception 
 ## ✅ Repository Rules
 
 1. **Private constructor** — Use `RepositoryName._()` with `static` methods
-2. **Return response objects** — Always return `NormalResponse<T>` or `PaginationResponse<T>`, never unwrapped data
+2. **Return response objects** — Always return `NormalResponse<D>` or `ListResponse<I>`, never unwrapped data
 3. **No business logic** — Just data fetching and parsing
 4. **No error handling** — `RawResponse` handles errors internally; `StateHandlers` catch them
 5. **No safety checks in parsers** — Let exceptions propagate; the pipeline handles them

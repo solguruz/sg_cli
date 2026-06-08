@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:max_arch/core/constants/app_strings.dart';
 import 'package:max_arch/core/models/pagination_data_model.dart';
 import 'package:max_arch/core/models/response/normal_response_model.dart';
-import 'package:max_arch/core/models/response/pagination_response_model.dart';
+import 'package:max_arch/core/models/response/list_response_model.dart';
 import 'package:max_arch/core/utils/console_print.dart';
 import 'package:max_arch/environments/environments.dart';
 
@@ -64,13 +64,13 @@ class RawResponse {
     this.message = message;
   }
 
-  NormalResponse<T> getNormalResponse<T>({
-    T Function(dynamic rawData)? dataParser,
-    bool Function(T data)? verifySuccess,
+  NormalResponse<D> getNormalResponse<D>({
+    D Function(dynamic rawData)? dataParser,
+    bool Function(D data)? verifySuccess,
   }) {
     bool isSuccess = this.isSuccess;
     String? errorMessage;
-    T? data;
+    D? data;
 
     if (isSuccess) {
       // Trying data parser if exists
@@ -85,7 +85,7 @@ class RawResponse {
       // Trying custom success verifier if exists
       if (isSuccess) {
         try {
-          isSuccess = verifySuccess?.call(data as T) ?? isSuccess;
+          isSuccess = verifySuccess?.call(data as D) ?? isSuccess;
         } catch (e, s) {
           xErrorPrint(e, stackTrace: s);
           isSuccess = false;
@@ -94,7 +94,7 @@ class RawResponse {
       }
     }
 
-    return NormalResponse<T>(
+    return NormalResponse<D>(
       isSuccess: isSuccess,
       message: errorMessage ?? message,
       data: data,
@@ -102,14 +102,14 @@ class RawResponse {
     );
   }
 
-  PaginationResponse<T> getPaginationResponse<T>({
-    List<T> Function(dynamic rawData)? dataParser,
-    bool Function(List<T> data)? verifySuccess,
+  ListResponse<I> getListResponse<I>({
+    List<I> Function(dynamic rawData)? dataParser,
+    bool Function(List<I> data)? verifySuccess,
   }) {
     bool isSuccess = this.isSuccess;
     String? errorMessage;
-    PaginationData<T>? paginationData;
-    List<T>? data;
+    PaginationData<I>? paginationData;
+    List<I>? data;
 
     if (isSuccess) {
       // Trying data parser if exists
@@ -124,7 +124,7 @@ class RawResponse {
       // Trying custom success verifier if exists
       if (isSuccess) {
         try {
-          isSuccess = verifySuccess?.call(data as List<T>) ?? isSuccess;
+          isSuccess = verifySuccess?.call(data as List<I>) ?? isSuccess;
         } catch (e, s) {
           xErrorPrint(e, stackTrace: s);
           isSuccess = false;
@@ -144,7 +144,7 @@ class RawResponse {
         errorMessage = _parsingErrorMessage();
       }
     }
-    return PaginationResponse<T>(
+    return ListResponse<I>(
       isSuccess: isSuccess,
       message: errorMessage ?? message,
       paginationData: paginationData,
