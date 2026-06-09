@@ -5,6 +5,6 @@ void _preparePageImports() {
   if (_role.isNotEmpty) {
     roleType = '$_role/';
   }
-  _viewImport = "import 'package:$_moduleName/presentation/$_pagePathType/$roleType$_pageName/view/${_pageName}_$_toBeCreated.dart';";
-  _blocImport = "import 'package:$_moduleName/presentation/$_pagePathType/$roleType$_pageName/logic/${_pageName}_bloc.dart';";
+  _viewImport = "import 'package:$_moduleName/$_contentPath/view/${_pageName}_$_toBeCreated.dart';".replaceAll('lib/', '');
+  _blocImport = "import 'package:$_moduleName/$_contentPath/logic/${_pageName}_bloc.dart';".replaceAll('lib/', '');
 }

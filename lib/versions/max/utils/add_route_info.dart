@@ -22,3 +22,15 @@ void _addRouteName({String? parentPageName}) {
 
   print('${ConsoleSymbols.success}  Route and route name added successfully.');
 }
+
+void _addSubScreenRouteToConfig() {
+  final String newRoutePath = '$_parentContentPath/sub_screens';
+  final File configFile = File('sg_cli.yaml');
+  final String content = configFile.readAsStringSync();
+
+  // Don't add if already exists
+  if (content.contains(newRoutePath)) return;
+
+  final String updated = "${content.trimRight()}\n  $newRoutePath";
+  configFile.writeAsStringSync(updated);
+}

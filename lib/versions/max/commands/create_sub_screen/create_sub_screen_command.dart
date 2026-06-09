@@ -16,7 +16,8 @@ void _createSubScreenStructure() {
   _toBeCreated = 'screen';
   _pagePathType = 'screens';
 
-  _contentPath = 'lib/presentation/$_pagePathType/$_pageName';
+  _parentContentPath = 'lib/presentation/$_pagePathType/$_parentPageName';
+  _contentPath = '$_parentContentPath/sub_screens/$_pageName';
   _logicPath = '$_contentPath/logic';
   _viewPath = '$_contentPath/view';
   _widgetsPath = '$_viewPath/widgets';
@@ -41,6 +42,9 @@ void _createSubScreenStructure() {
 
   // Create View file
   createFile('$_viewPath/${_pageName}_$_toBeCreated.dart', _generateScreenContent(_pageName));
+
+  // Add route info in config file
+  _addSubScreenRouteToConfig();
 
   ConsoleLogger.success('$_pagePathType structure for "$_pageName" created successfully!');
 }
