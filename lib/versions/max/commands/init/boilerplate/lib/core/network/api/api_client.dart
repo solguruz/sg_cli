@@ -31,7 +31,7 @@ class ApiClient {
     // Setting base options
     _dio.options = BaseOptions(
       baseUrl: ApiLinks.baseUrl,
-      headers: {'Content - Type': 'application / json'},
+      headers: {'Content-Type': 'application/json'},
       sendTimeout: const Duration(seconds: 300),
       receiveTimeout: const Duration(seconds: 300),
       connectTimeout: const Duration(seconds: 300),
