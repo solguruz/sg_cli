@@ -1,3 +1,9 @@
+## 1.0.6
+
+* Improved documentation and examples
+* Added new version 'Max' huge packs and structure
+* Bug fixes and Improvements
+
 ## 1.0.5
 
 * Added new version 'Max' huge packs and structure
