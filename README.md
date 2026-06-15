@@ -861,7 +861,7 @@ Development Company in India and Canada.
 ```text
 MIT License
 
-Copyright (c) 2025 SolGuruz LLP
+Copyright (c) 2025 SolGuruz Private Limited
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
