@@ -10,7 +10,6 @@ String getDeviceId() {
   String deviceId;
   try {
     deviceId = LocalStorage.getDeviceId().nullable ?? const UuidV1().generate();
-    if (deviceId.isNotEmpty) return deviceId;
   } catch (e, s) {
     xErrorPrint(e, stackTrace: s);
     deviceId = DateTime.now().microsecondsSinceEpoch.toString();
