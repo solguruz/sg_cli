@@ -132,11 +132,6 @@ void _generateCoreArchitecture() {
 }
 
 void _updatePackageReferences() {
-  final pubspecFile = File('pubspec.yaml');
-  final pubspecLines = pubspecFile.readAsLinesSync();
-
-  final oldProjectName = _extractProjectName(pubspecLines);
-  final projectDescription = _extractProjectDescription(pubspecLines);
 
   _moduleName = getModuleName();
 

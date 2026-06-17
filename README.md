@@ -61,7 +61,7 @@ architecture, and production-ready features.
 ### Git Activation
 
 ```bash
-dart pub global activate --source git https://github.com/solguruz/sg_cli.git
+dart pub global activate sg_cli
 ```
 
 ### Local Activation (recommended for `sg init`)

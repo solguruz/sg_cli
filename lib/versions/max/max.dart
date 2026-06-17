@@ -78,9 +78,9 @@ class Max {
     bool isCreateDialogCommand = arguments.length == 3 && arguments[0] == 'create' && arguments[1] == 'dialog';
     bool isCreateEventCommand = arguments.length == 5 && arguments[0] == 'create' && arguments[1] == 'event' && arguments[3] == 'in';
 
-    if (arguments.any((element) => isInValidArgument(element))) {
+    if (arguments.any((element) => isInValidArgument(element)) && !isHelpCommand) {
       print(
-        "${ConsoleSymbols.error}  Error: Invalid command format\n  • Should be in lowercase only\n  • Start with alphabet\n  • No special characters allowed other then underscore (_)",
+        "\n ${ConsoleSymbols.error}Error: Invalid command format\n\n  •  Should be in lowercase only\n  •  Start with alphabet\n  •  No special characters allowed other then underscore (_)\n",
       );
       return;
     }

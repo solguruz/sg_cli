@@ -6,7 +6,7 @@ Future<void> setupFirebaseAuto() async {
   try {
     print('');
     print('╔════════════════════════════════════════════════════════════════════════════════╗');
-    print('║            🔥 Automated Firebase Setup with FlutterFire CLI                   ║');
+    print('║            🔥 Automated Firebase Setup with FlutterFire CLI 🔥                 ║');
     print('╚════════════════════════════════════════════════════════════════════════════════╝');
     print('');
 

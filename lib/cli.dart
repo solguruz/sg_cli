@@ -9,20 +9,17 @@ import 'package:sg_cli/versions/max/max.dart';
 
 void runCLI(List<String> args) {
   arguments = args;
-  final config = getConfig();
+  SgConfig? config = getConfig();
   if (config == null) {
-    if (args.length == 1 && args.first == 'init') {
-      sgConfig = SgConfig(version: kMax, routePaths: []);
-      Max.runCommand();
-    } else if (args.length == 1 && (args.first == 'help' || args.first == '--help' || args.first == '-help' || args.first == '-h' || args.first == 'h')) {
-      sgConfig = SgConfig(version: kMax, routePaths: []);
-      Max.runCommand();
-    } else if (args.isEmpty) {
-      Max.runCommand();
+    final isInitCmd = args.length == 1 && args.first == 'init';
+    final isHelpCmd = args.length == 1 && (args.first == 'help' || args.first == '--help' || args.first == '-help' || args.first == '-h' || args.first == 'h');
+
+    if (isInitCmd || isHelpCmd || args.isEmpty) {
+      config = SgConfig(version: kMax, routePaths: []);
     } else {
       ConsoleLogger.error('Invalid config file sg_cli.yaml');
+      return;
     }
-    return;
   } else if (args.isEmpty) {
     Max.runCommand();
     return;
