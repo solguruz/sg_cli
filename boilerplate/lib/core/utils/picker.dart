@@ -47,7 +47,7 @@ class Picker {
 
   static Future<XFile?> pickFile({List<String>? allowedExtensions}) async {
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: allowedExtensions);
+      final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: allowedExtensions);
       return result?.xFiles.firstOrNull;
     } catch (e, s) {
       xErrorPrint(e, stackTrace: s);
@@ -57,7 +57,7 @@ class Picker {
 
   static Future<List<XFile>> pickFiles({List<String>? allowedExtensions}) async {
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: allowedExtensions, allowMultiple: true);
+      final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: allowedExtensions, allowMultiple: true);
       return result?.xFiles ?? [];
     } catch (e, s) {
       xErrorPrint(e, stackTrace: s);
