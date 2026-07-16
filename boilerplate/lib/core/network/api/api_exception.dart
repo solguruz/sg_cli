@@ -29,33 +29,36 @@ class ApiException {
     final error = dioException.error;
 
     switch (dioException.type) {
-      case DioExceptionType.cancel:
+      case .cancel:
         return; // when we cancel api calls by cancelToken, it will comes to this exception. we do not need to show as error.
-      case DioExceptionType.connectionTimeout:
+      case .connectionTimeout:
         _message = "Connection timeout with server";
         break;
-      case DioExceptionType.receiveTimeout:
+      case .receiveTimeout:
         _message = "Receive timeout";
         break;
-      case DioExceptionType.badResponse:
+      case .badResponse:
         _message = 'Bad response';
         break;
-      case DioExceptionType.sendTimeout:
+      case .sendTimeout:
         _message = "Send timeout";
         break;
-      case DioExceptionType.connectionError:
+      case .connectionError:
         _message = "Could not connect to server";
         break;
-      case DioExceptionType.badCertificate:
+      case .badCertificate:
         _message = dioException.message ?? "Bad certificate";
         break;
-      case DioExceptionType.unknown:
+      case .unknown:
         if (error is SocketException) {
           _message = error.message.nullable ?? 'No Internet';
         }
         if (error is HttpException) {
           _message = error.message.nullable ?? 'Unexpected http error';
         }
+        break;
+      case .transformTimeout:
+        _message = "Transform Timeout";
         break;
     }
     _message ??= "Something went wrong";

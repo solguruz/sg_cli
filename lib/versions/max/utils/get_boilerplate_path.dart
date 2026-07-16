@@ -1,7 +1,9 @@
 part of '../max.dart';
 
-/// Get the path to boilerplate templates
-/// Works for both local and git activation
+/// Get the path to boilerplate templates.
+/// Uses package_config.json for reliable, cross-platform resolution.
+/// Works for direct execution, local activation, and global activation
+/// (both pub.dev hosted and git) on macOS, Linux, and Windows.
 String _getBoilerplatePath() {
   if (overrideBoilerplatePath != null) {
     final dir = Directory(overrideBoilerplatePath!);
@@ -9,70 +11,68 @@ String _getBoilerplatePath() {
     throw Exception('Boilerplate path not found: $overrideBoilerplatePath');
   }
 
-  final scriptUri = Platform.script;
-
-  // Different strategies based on how the CLI was activated
-  if (scriptUri.toString().contains('.pub-cache/global_packages/sg_cli')) {
-    // Git activation - try to find the actual source repository
-    return _findBoilerplateForGitActivation();
-  } else if (scriptUri.toString().contains('.dart_tool/pub/bin')) {
-    // Local activation - navigate from .dart_tool back to project root
-    return _findBoilerplateForLocalActivation(scriptUri);
-  } else {
-    // Direct execution from bin/ directory
-    return _findBoilerplateForDirectExecution(scriptUri);
-  }
-}
-
-String _findBoilerplateForGitActivation() {
-  // For git activation, the templates should be in the downloaded git source
-  // Since lib/ isn't cached, we need to find where git downloaded the source
-
-  // Try to find git source in common locations
-  final possibilities = [
-    // In user's home .pub-cache/git/ directory
-    '${Platform.environment['HOME']}/.pub-cache/git/sg_cli*/lib/versions/max/commands/init/boilerplate',
-    // Alternative git cache locations
-    '${Platform.environment['HOME']}/.pub-cache/git/cache/sg_cli*/lib/versions/max/commands/init/boilerplate',
-  ];
-
-  for (final pathPattern in possibilities) {
-    final dirs = Directory(pathPattern.split('*')[0]).parent;
-    if (dirs.existsSync()) {
-      for (final dir in dirs.listSync()) {
-        if (dir is Directory && dir.path.contains('sg_cli')) {
-          final fullPath = '${dir.path}/lib/versions/max/commands/init/boilerplate';
-          if (Directory(fullPath).existsSync()) {
-            return fullPath;
-          }
-        }
-      }
+  // Resolve via package_config.json (works for all activation modes)
+  final packageRoot = _resolvePackageRoot();
+  if (packageRoot != null) {
+    final normalized = packageRoot.endsWith(Platform.pathSeparator)
+        ? packageRoot.substring(0, packageRoot.length - 1)
+        : packageRoot;
+    final templatePath = '$normalized${Platform.pathSeparator}boilerplate';
+    if (Directory(templatePath).existsSync()) {
+      return templatePath;
     }
   }
 
-  throw Exception('Git activation: Cannot find sg_cli source templates. This is a known limitation - please use local activation for init command.');
-}
-
-String _findBoilerplateForLocalActivation(Uri scriptUri) {
-  final scriptPath = scriptUri.toFilePath();
-  final projectRoot = scriptPath.split('.dart_tool')[0];
-  final templatePath = '${projectRoot}lib/versions/max/commands/init/boilerplate';
-
-  if (Directory(templatePath).existsSync()) {
-    return templatePath;
+  // Fallback: direct execution (dart bin/sg.dart)
+  final scriptPath = Platform.script.toFilePath();
+  final projectRoot = Directory(scriptPath).parent.parent.path;
+  final fallbackPath = '$projectRoot${Platform.pathSeparator}boilerplate';
+  if (Directory(fallbackPath).existsSync()) {
+    return fallbackPath;
   }
 
-  throw Exception('Local activation: Templates not found at $templatePath');
+  throw Exception(
+    'Cannot find boilerplate templates.\n'
+    'Please ensure sg_cli is installed correctly via:\n'
+    '  dart pub global activate sg_cli',
+  );
 }
 
-String _findBoilerplateForDirectExecution(Uri scriptUri) {
-  final scriptPath = scriptUri.toFilePath();
-  final scriptDir = Directory(scriptPath).parent;
-  final templatePath = '${scriptDir.parent.path}/lib/versions/max/commands/init/boilerplate';
+/// Walks up from Platform.script to find .dart_tool/package_config.json,
+/// then reads the rootUri for the sg_cli package entry.
+/// This is the canonical way Dart resolves package source locations,
+/// and works identically on macOS, Linux, and Windows.
+String? _resolvePackageRoot() {
+  try {
+    final scriptPath = Platform.script.toFilePath();
+    var current = Directory(scriptPath).parent;
+    final sep = Platform.pathSeparator;
 
-  if (Directory(templatePath).existsSync()) {
-    return templatePath;
-  }
+    for (var i = 0; i < 10; i++) {
+      final configFile = File('${current.path}$sep.dart_tool${sep}package_config.json');
+      if (configFile.existsSync()) {
+        final config = jsonDecode(configFile.readAsStringSync());
+        final packages = config['packages'] as List<dynamic>;
 
-  throw Exception('Direct execution: Templates not found at $templatePath');
+        for (final pkg in packages) {
+          if (pkg['name'] == 'sg_cli') {
+            final rootUri = pkg['rootUri'] as String;
+
+            if (rootUri.startsWith('file://')) {
+              return Uri.parse(rootUri).toFilePath();
+            } else {
+              final configDir = configFile.parent;
+              final resolved = Uri.directory(configDir.path).resolve(rootUri);
+              return resolved.toFilePath();
+            }
+          }
+        }
+      }
+
+      final parent = current.parent;
+      if (parent.path == current.path) break;
+      current = parent;
+    }
+  } catch (_) {}
+  return null;
 }
