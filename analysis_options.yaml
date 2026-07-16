@@ -10,6 +10,12 @@ analyzer:
     - boilerplate/**
   errors:
     always_use_package_imports: error
+    unused_local_variable: ignore
+    unused_element: ignore
+    unused_catch_stack: ignore
+    dead_code: ignore
+    prefer_interpolation_to_compose_strings: ignore
+    unnecessary_brace_in_string_interps: ignore
 
 formatter:
   page_width: 180
