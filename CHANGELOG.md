@@ -1,3 +1,10 @@
+## 1.0.7
+
+* Improved project initialization reliability
+* Enhanced packaging and installation compatibility
+* Added complete API reference documentation
+* Added a step-by-step usage example
+
 ## 1.0.6
 
 * Improved documentation and examples
