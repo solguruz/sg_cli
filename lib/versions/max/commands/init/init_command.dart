@@ -333,11 +333,13 @@ void _generateConfigFiles() {
   analysisFile.writeAsStringSync(boilerplateAnalysis.readAsStringSync());
   ConsoleLogger.success('Generated lints and rules');
 
-  final boilerplateEditorConfig = File('$boilerplatePath/.editorconfig');
-  final editorFile = File('.editorconfig');
-  editorFile.createSync();
-  editorFile.writeAsStringSync(boilerplateEditorConfig.readAsStringSync());
-  ConsoleLogger.success('Generated editor configs');
+  final boilerplateEditorConfig = File('$boilerplatePath/editorconfig.template');
+  if (boilerplateEditorConfig.existsSync()) {
+    final editorFile = File('.editorconfig');
+    editorFile.createSync();
+    editorFile.writeAsStringSync(boilerplateEditorConfig.readAsStringSync());
+    ConsoleLogger.success('Generated editor configs');
+  }
 
   final boilerplateDevtools = File('$boilerplatePath/devtools_options.yaml');
   if (boilerplateDevtools.existsSync()) {
