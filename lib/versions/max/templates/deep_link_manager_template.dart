@@ -1,5 +1,6 @@
 part of '../max.dart';
 
+/// Returns the source code for `DeepLinkManager`, the class `sg setup_deeplink` generates in the project to handle incoming deep links via the `app_links` package.
 String deepLinkManagerTemplate(String projectName) {
   return '''import 'dart:async';
 

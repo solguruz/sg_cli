@@ -4,6 +4,7 @@ linter:
   rules:
     - camel_case_types
     - always_use_package_imports
+    - public_member_api_docs
 
 analyzer:
   exclude:

@@ -60,9 +60,11 @@ part 'utils/setup_patrol_native.dart';
 part 'utils/update_android_build_gradle_for_patrol.dart';
 part 'utils/update_ios_podfile_for_patrol.dart';
 
+/// Command runner for the Max version: the full architecture with state handlers, type-safe navigation, and every `create`/`setup_*` command.
 class Max {
   Max._();
 
+  /// Reads the current [arguments] and dispatches to the matching command — `init`, `setup_*`, `create`, or `help`.
   static void runCommand() {
     bool isHelpCommand =
         arguments.isEmpty ||
