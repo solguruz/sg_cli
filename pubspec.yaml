@@ -1,6 +1,6 @@
 name: sg_cli
 description: CLI tool for rapidly generating code for Flutter projects with BLoC.
-version: 1.0.6
+version: 1.0.7
 homepage: "https://github.com/solguruz/sg_cli"
 
 environment:
@@ -8,7 +8,7 @@ environment:
 
 dependencies:
   args: ^2.7.0
-  package_config: ^2.2.0
+  package_config: ^3.0.0
   pub_semver: ^2.2.0
   web: ^1.1.1
 

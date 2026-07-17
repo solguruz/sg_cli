@@ -1,5 +1,6 @@
 import 'dart:io';
 
+/// Reads the `name:` field from the project's `pubspec.yaml`. Returns an empty string if the file is missing or has no `name:` field.
 String getModuleName() {
   final pubspec = File('pubspec.yaml');
   if (pubspec.existsSync()) {

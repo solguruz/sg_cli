@@ -8,6 +8,11 @@ String? getSingleLineValueFromLines({required List<String> lines, required Strin
   return null;
 }
 
+/// Reads a YAML list value for [key] out of [lines], e.g. the `route_paths:` block in `sg_cli.yaml`.
+///
+/// Collects every line that follows `$key:` until the list ends, plus an
+/// inline value if the list starts on the same line as the key. Returns
+/// `null` if [key] isn't found or has no values.
 List<String>? getMultilineValueFromLines({
   required List<String> lines,
   required String key,

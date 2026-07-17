@@ -7,6 +7,9 @@ import 'package:sg_cli/versions/amber/amber.dart';
 import 'package:sg_cli/versions/bronze/bronze.dart';
 import 'package:sg_cli/versions/max/max.dart';
 
+/// Entry point for the `sg` command. Reads `sg_cli.yaml` to work out which
+/// architecture version the project uses (Max, Bronze, or Amber) and hands
+/// the raw command-line [args] over to that version's command runner.
 void runCLI(List<String> args) {
   arguments = args;
   SgConfig? config = getConfig();

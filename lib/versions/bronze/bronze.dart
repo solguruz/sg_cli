@@ -25,9 +25,11 @@ part 'utils/check_existing_route.dart';
 part 'utils/prepare_page_imports.dart';
 part 'utils/prepare_route_data.dart';
 
+/// Command runner for the Bronze version: adds advanced routing and BLoC-based screens/sub-screens on top of Amber.
 class Bronze {
   Bronze._();
 
+  /// Reads the current [arguments] and dispatches to the matching `create` command (`screen`, `sub_screen`, `bs`, `dialog`, or `event`).
   static void runCommand() {
     bool isCreateScreenCommand = arguments.length == 3 && arguments[0] == 'create' && arguments[1] == 'screen';
     bool isCreateSubScreenCommand = arguments.length == 5 && arguments[0] == 'create' && arguments[1] == 'sub_screen' && arguments[3] == 'in';

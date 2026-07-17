@@ -20,9 +20,11 @@ part 'templates/view_template.dart';
 part 'utils/prepare_page_imports.dart';
 part 'utils/prepare_route_data.dart';
 
+/// Command runner for the Amber version: a basic, role-based project structure with simpler routing than Bronze or Max.
 class Amber {
   Amber._();
 
+  /// Reads the current [arguments] and dispatches to the matching `create` command (`page`, `bs`, or `event`).
   static void runCommand() {
     bool isCreatePageCommand = arguments.length == 5 && arguments[3] == 'in' && arguments[0] == 'create' && arguments[1] == 'page';
     bool isCreateBottomSheetCommand = arguments.length == 3 && arguments[0] == 'create' && arguments[1] == 'bs';

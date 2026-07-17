@@ -2,8 +2,9 @@
 /.idea/
 /.dart_tool/
 /.idea
-/lib/versions/max/commands/init/boilerplate/.dart_tool/
-/lib/versions/max/commands/init/boilerplate/pubspec.lock
-/lib/versions/max/commands/init/boilerplate/.flutter-plugins-dependencies
-/lib/versions/max/commands/init/boilerplate/macos/
+/boilerplate/.dart_tool/
+/boilerplate/pubspec.lock
+/boilerplate/.flutter-plugins-dependencies
+/boilerplate/macos/
 /.sessions
+/doc/api/
