@@ -20,6 +20,14 @@
 
 ---
 
+## 🏛️ What is Max Architecture?
+
+Max Architecture is simply the name we gave to our most mature internal Flutter architecture after years of building production apps. It combines the patterns, tooling, and project structure that consistently worked well for us and covers the common requirements we need in almost every project, while keeping developers comfortable and productive.
+
+> **Fun fact:** we initially maintained multiple internal architecture variants with color-based names like Amber, Bronze, and Cyan, each evolving with different ideas and features. Over time, they all converged into a single approach that worked best across projects, so we called it Max — not because it's "finished", but because it represented the most complete version of everything we'd learned.
+
+---
+
 ## ✨ What You Get
 
 One `sg init` sets up the entire **Max Architecture** — the same foundation used in SolGuruz production apps:

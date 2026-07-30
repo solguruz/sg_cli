@@ -1,0 +1,48 @@
+name: 💡 Feature Request
+description: Suggest a new command, generator, or improvement for SG CLI
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea that would make SG CLI better? We'd love to hear it.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: A clear description of the feature
+      placeholder: e.g. A `sg create repository <name>` command that scaffolds a repository class...
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Why do you need it?
+      description: What problem does this solve for you? The more context, the better.
+      placeholder: Every time I start a feature I have to manually create...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: arch-version
+    attributes:
+      label: Which architecture version(s) should this apply to?
+      options:
+        - Max
+        - Bronze
+        - Amber
+        - All of them
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      description: Have you found a workaround, or seen this solved well in another tool?
+    validations:
+      required: false

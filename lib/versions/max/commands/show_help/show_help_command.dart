@@ -6,6 +6,9 @@ void _showHelp() {
   print('║                              🔥 SG CLI - Max Version 🔥                        ║');
   print('╚════════════════════════════════════════════════════════════════════════════════╝');
   print('');
+  print('Max Architecture: SolGuruz\'s mature Flutter structure — BLoC, type-safe');
+  print('navigation, state handlers, and 48+ widgets. Docs: https://sgcli.solguruz.com');
+  print('');
   print('${ConsoleSymbols.books}Available Commands:');
   print('');
   print('${ConsoleSymbols.rocket}sg init                                    Initialize max architecture in your project');
