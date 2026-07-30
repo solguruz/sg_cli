@@ -20,6 +20,10 @@ cd my_flutter_app
 sg init
 ```
 
+**Max Architecture** is SolGuruz's most mature internal Flutter architecture —
+the patterns, tooling, and project structure that consistently worked well
+across production apps.
+
 `sg init` asks which architecture you want — pick **Max** for the full setup
 (BLoC, type-safe navigation, state handlers, 48+ widgets). It then copies the
 boilerplate into `lib/`, updates your `pubspec.yaml`, and writes a

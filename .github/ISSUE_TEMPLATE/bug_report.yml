@@ -1,0 +1,87 @@
+name: 🐛 Bug Report
+description: Report something that isn't working in SG CLI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in as much as you can — it helps us fix things faster.
+
+  - type: input
+    id: cli-version
+    attributes:
+      label: SG CLI version
+      description: Which version of sg_cli are you running? (check with `dart pub global list`)
+      placeholder: e.g. 1.0.7
+    validations:
+      required: true
+
+  - type: dropdown
+    id: arch-version
+    attributes:
+      label: Architecture version
+      description: Which architecture does your project use? (check `version:` in your `sg_cli.yaml`)
+      options:
+        - Max
+        - Bronze
+        - Amber
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug
+      placeholder: I ran `sg create screen login` and...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What commands did you run, in order?
+      placeholder: |
+        1. Run `sg init`
+        2. Run `sg create screen login`
+        3. See error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Command output / logs
+      description: Paste the full terminal output — it usually contains the exact error we need
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: flutter-version
+    attributes:
+      label: Flutter version
+      placeholder: e.g. 3.41.1 (run `flutter --version`)
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: false

@@ -1,5 +1,5 @@
 name: sg_cli
-description: CLI tool for rapidly generating code for Flutter projects with BLoC.
+description: CLI tool that scaffolds Max Architecture — SolGuruz's mature Flutter project structure with BLoC, type-safe navigation, state handlers, and 48+ widgets.
 version: 1.0.7
 homepage: "https://github.com/solguruz/sg_cli"
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Documentation
+    url: https://sgcli.solguruz.com
+    about: Guides, tutorials, and the full reference for SG CLI and Max Architecture — check here first.
+  - name: 💬 Questions & Discussions
+    url: https://github.com/solguruz/sg_cli/discussions
+    about: Questions like "what is Max Architecture?" or "how do I do X?" belong here, not in issues.
