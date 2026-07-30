@@ -1,3 +1,7 @@
+## 1.0.8
+
+* Add Max Architecture overview and origin story to README
+
 ## 1.0.7
 
 * Improved project initialization reliability
