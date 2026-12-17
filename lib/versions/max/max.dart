@@ -18,6 +18,7 @@ part 'commands/setup_deeplink/setup_deeplink_command.dart';
 part 'commands/setup_firebase/setup_firebase_command.dart';
 part 'commands/setup_firebase_manual/setup_firebase_manual_command.dart';
 part 'commands/setup_flavors/setup_flavors_command.dart';
+part 'commands/setup_patrol/setup_patrol_command.dart';
 part 'commands/show_help/show_help_command.dart';
 part 'constants/console_symbols.dart';
 part 'data/max_vars.dart';
@@ -33,6 +34,10 @@ part 'templates/firebase_options_dart_template.dart';
 part 'templates/gradle_with_flavors.dart';
 part 'templates/ios_entitlements_template.dart';
 part 'templates/ios_xcconfig_template.dart';
+part 'templates/patrol_android_test_template.dart';
+part 'templates/patrol_ios_test_template.dart';
+part 'templates/patrol_podfile_template.dart';
+part 'templates/patrol_xcodeproj_script_template.dart';
 part 'templates/route_name_template.dart';
 part 'templates/route_template.dart';
 part 'templates/view_template.dart';
@@ -53,6 +58,9 @@ part 'utils/prepare_route_data.dart';
 part 'utils/pubspec_helpers.dart';
 part 'utils/run_pub_get.dart';
 part 'utils/setup_ios_build_configs.dart';
+part 'utils/setup_patrol_native.dart';
+part 'utils/update_android_build_gradle_for_patrol.dart';
+part 'utils/update_ios_podfile_for_patrol.dart';
 
 /// Command runner for the Max version: the full architecture with state handlers, type-safe navigation, and every `create`/`setup_*` command.
 class Max {
@@ -68,6 +76,7 @@ class Max {
     bool isSetupDeeplinkCommand = arguments.length == 1 && arguments[0] == 'setup_deeplink';
     bool isSetupFirebaseManualCommand = arguments.length == 1 && arguments[0] == 'setup_firebase_manual';
     bool isSetupFirebaseAutoCommand = arguments.length == 1 && arguments[0] == 'setup_firebase';
+    bool isSetupPatrolCommand = arguments.length == 1 && arguments[0] == 'setup_patrol';
     bool isCreateScreenCommand = arguments.length == 3 && arguments[0] == 'create' && arguments[1] == 'screen';
     bool isCreateSubScreenCommand = arguments.length == 5 && arguments[0] == 'create' && arguments[1] == 'sub_screen' && arguments[3] == 'in';
     bool isCreateBottomSheetCommand = arguments.length == 3 && arguments[0] == 'create' && arguments[1] == 'bs';
@@ -108,6 +117,11 @@ class Max {
     if (isSetupFirebaseAutoCommand) {
       // Setup Firebase Configs Automatically using FlutterFire CLI
       setupFirebaseAuto();
+      return;
+    }
+    if (isSetupPatrolCommand) {
+      // Setup Patrol integration testing
+      _setupPatrol();
       return;
     }
     if (isCreateScreenCommand) {

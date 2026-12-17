@@ -87,9 +87,13 @@ This project supports multiple environments. Configure them in [`lib/environment
 ```bash
 # Run unit/widget tests
 flutter test
+
+# Optional: add Patrol integration tests
+sg setup_patrol
+patrol test
 ```
 
-> 📖 See [Testing Guide](docs/testing.md) for writing widget and unit tests.
+> 📖 See [Testing Guide](docs/testing.md) for widget, unit and Patrol tests.
 
 ---
 
@@ -197,7 +201,7 @@ See [`docs/how-to/`](docs/how-to/) for task-based guides on screens, bottom shee
 | [Localization](docs/localization.md) | Multi-language support |
 | [App Settings](docs/app-settings.md) | App initialization and configuration |
 | [Environments](docs/environments.md) | Dev/staging/prod configuration |
-| [Testing](docs/testing.md) | Widget and unit testing |
+| [Testing](docs/testing.md) | Widget, unit and Patrol testing |
 | [CLI Commands](docs/cli-commands.md) | Full SG CLI reference |
 
 ---

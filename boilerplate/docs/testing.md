@@ -1,6 +1,6 @@
 # Testing
 
-> Widget and unit tests in Max Architecture.
+> Widget, unit and Patrol integration tests in Max Architecture.
 
 ## 🚀 Running tests
 
@@ -67,6 +67,35 @@ test('BasicDataHandler moves to success', () async {
   expect(state.data, 'hello');
 });
 ```
+
+## 🧪 Patrol integration tests
+
+Patrol is opt-in. Add it with:
+
+```bash
+sg setup_patrol
+flutter pub global activate patrol_cli
+patrol doctor
+patrol test
+```
+
+`sg setup_patrol`:
+- copies `patrol_test/` and adds `patrol` + a `patrol:` section to `pubspec.yaml`
+- **Android:** creates `MainActivityTest.java` and configures `PatrolJUnitRunner`, `clearPackageData` and the Android Test Orchestrator
+- **iOS:** creates the `RunnerUITests` target (build phases, schemes with parallel execution off), updates the `Podfile` and runs `pod install`. It uses the `xcodeproj` gem that ships with CocoaPods; without it the Xcode steps are printed instead
+
+```
+patrol_test/
+├── app_launch_test.dart            # App starts on the initial route
+├── examples/auth/
+│   ├── login_example.dart          # Rename to login_test.dart once you have a login screen
+│   └── login_test_helpers.dart
+└── utils/
+    ├── base/                       # BasePatrolTest, constants, logger, results
+    └── shared/ui_test_helpers.dart
+```
+
+Only `*_test.dart` files run. Physical iOS devices also need signing for `RunnerUITests` — see [Patrol docs](https://patrol.leancode.co/documentation/physical-ios-devices-setup).
 
 ## 📚 Related Docs
 

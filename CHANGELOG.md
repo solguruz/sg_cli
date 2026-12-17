@@ -6,7 +6,8 @@
 * Navigation fixes: `Go.backTo` now pops to the given route; safer navigator lookups for `back`, `backToNamed` and bottom sheets
 * State handlers: silent refresh keeps the previous data when the request fails
 * `sg init` sets Android `compileSdk = 37` (required by `permission_handler`; Flutter 3.50 still defaults to 36)
-* **Removed Patrol integration testing from `sg init`:** it no longer adds `integration_test/`, `lib/core/utils/test_utils/` or Patrol, and no longer deletes an existing `integration_test/` folder
+* **Patrol moved out of `sg init` into the new `sg setup_patrol` command:** `sg init` no longer adds `integration_test/`, `lib/core/utils/test_utils/` or Patrol, and no longer deletes an existing `integration_test/` folder
+* `sg setup_patrol` follows the Patrol 4.12 setup: tests in `patrol_test/`, `patrol` dev dependency and `patrol:` pubspec section, Android test runner with orchestrator 1.5.1, and an automatically created iOS `RunnerUITests` target (build phases, schemes, Podfile, `pod install`) — previously the iOS target had to be created by hand
 * A fresh `sg init` project now passes `flutter analyze` with no issues and `flutter test` (new app-boot smoke test replaces the stale counter test)
 
 ## 1.0.8

@@ -96,6 +96,7 @@ Routes, BLoC files, state classes, and widget folders — all generated and wire
 | `sg setup_flavors` | Add dev / stage / prod flavors for Android & iOS |
 | `sg setup_deeplink` | Configure per-flavor deep links (Android manifests + iOS entitlements) |
 | `sg setup_firebase` | Automated Firebase setup via FlutterFire CLI |
+| `sg setup_patrol` | Add Patrol integration testing (Android + iOS) |
 | `sg setup_firebase_manual` | Generate Firebase placeholder configs |
 
 ### Code Generation
@@ -247,6 +248,7 @@ Version is configured in `sg_cli.yaml` at your project root after `sg init`.
 | Flutter SDK | `^3.50.0` |
 | Firebase CLI | Only needed for `setup_firebase` |
 | FlutterFire CLI | Only needed for `setup_firebase` |
+| CocoaPods | Only needed for `setup_patrol` on iOS |
 
 ---
 
