@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/presentation/screens/home/logic/home_bloc.dart';
 import 'package:max_arch/presentation/widgets/appbar.dart';
 
@@ -14,7 +14,7 @@ class _HomeState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       appBar: CommonAppbar(title: 'Home Screen'),
       body: Center(child: Text('Welcome to Home Screen!')),
     );

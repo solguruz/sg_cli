@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/theme/styling/app_colors.dart';
 import 'package:max_arch/core/utils/extensions.dart';
 
@@ -64,7 +64,7 @@ class CommonCheckboxTile extends StatelessWidget {
               Expanded(
                 child: title!,
               ),
-            if (secondary != null) secondary!,
+            ?secondary,
             if (controlAffinity == ListTileControlAffinity.trailing) checkBox,
           ],
         ),

@@ -7,28 +7,33 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.0
-  flutter: ^3.41.1
+  sdk: ^3.14.0
+  flutter: ^3.50.0
 
 dependencies:
   flutter:
     sdk: flutter
 
+  # UI Libraries
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
+
   # State Management
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.3
   equatable: ^2.1.0
   rxdart: ^0.28.0
 
   # Networking
-  dio: ^5.10.0
+  dio: ^5.11.1
+  mime: ^2.1.0
 
   # Localization & Formatting
   flutter_localizations:
     sdk: flutter
-  intl: ^0.20.2
+  intl: ^0.20.3
 
   # UI & Styling
-  animations: ^2.2.0
+  animations: ^3.0.0
   flutter_tabler_icons: ^1.43.0
   cupertino_icons: ^1.0.9
   sizer: ^3.1.3
@@ -37,45 +42,42 @@ dependencies:
   dotted_border: ^3.1.0
 
   # UI Components
-  dropdown_button2: ^2.3.9
+  dropdown_button2: ^4.0.0
 
   # Media & File Handling
-  image_picker: ^1.2.3
-  flutter_svg: ^2.3.0
-  file_picker: ^11.0.2
+  image_picker: ^1.2.4
+  flutter_svg: ^2.5.1
+  file_picker: ^13.4.1
   croppy: ^1.5.3
 
   # Storage
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
 
   # Firebase
-  firebase_core: ^4.12.1
+  firebase_core: ^5.2.0
 
   # Authentication
   google_sign_in: ^7.2.0
-  sign_in_with_apple: ^8.1.0
+  sign_in_with_apple: ^8.2.0
 
   # Device Features & Permissions
-  device_info_plus: ^12.3.0
+  device_info_plus: ^13.3.0
   device_region: ^1.4.0
   fl_country_code_picker: ^0.1.9+1
-  sms_autodetect: ^1.1.3
-  permission_handler: ^12.0.3
+  sms_autodetect: ^1.1.4
+  permission_handler: ^13.1.1
 
   # Sharing & External Actions
-  share_plus: ^12.0.1
-  url_launcher: ^6.3.2
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
 
   # Tools
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  integration_test:
-    sdk: flutter
   flutter_lints: ^6.0.0
-  patrol: ^4.7.1
 
 flutter:
   uses-material-design: true
@@ -94,10 +96,3 @@ flutter:
         - asset: assets/fonts/inter/Inter-Italic-Variable.ttf
           weight: 400
           style: italic
-
-patrol:
-  app_name: NewArch
-  android:
-    package_name: com.example.max_arch
-  ios:
-    bundle_id: com.example.max_arch

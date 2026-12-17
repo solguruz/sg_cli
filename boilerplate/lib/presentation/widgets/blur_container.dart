@@ -1,5 +1,5 @@
 import 'package:blur/blur.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlurContainer extends StatelessWidget {
   const BlurContainer({

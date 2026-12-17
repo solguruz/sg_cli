@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:max_arch/core/utils/extensions.dart';
 import 'package:max_arch/presentation/widgets/image_picker/common_picker_file_view.dart';

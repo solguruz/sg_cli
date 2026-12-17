@@ -6,7 +6,7 @@ String _generateBlocContent(String pageName) {
   String moduleName = getModuleName();
 
   return '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:$moduleName/core/utils/bloc/base_bloc.dart';
 import 'package:$moduleName/core/utils/bloc/base_event.dart';

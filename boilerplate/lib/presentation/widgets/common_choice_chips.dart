@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/theme/styling/app_colors.dart';
-import 'package:max_arch/core/utils/extensions.dart';
 import 'package:max_arch/presentation/widgets/app_button/app_button.dart';
 import 'package:max_arch/presentation/widgets/common_form_label.dart';
 

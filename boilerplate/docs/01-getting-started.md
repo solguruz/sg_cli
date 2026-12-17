@@ -8,8 +8,8 @@ Before you start, make sure you have these installed:
 
 | Tool | How to Check | Minimum Version |
 |------|-------------|-----------------|
-| Flutter SDK | `flutter --version` | 3.41.1 or higher |
-| Dart SDK | `dart --version` | 3.11.0 or higher |
+| Flutter SDK | `flutter --version` | 3.50.0 or higher |
+| Dart SDK | `dart --version` | 3.14.0 or higher |
 | Android Studio or VS Code | Open it | Latest stable |
 | Xcode (Mac only) | `xcode-select --version` | Latest stable |
 
@@ -23,7 +23,6 @@ Open the project folder in your IDE (VS Code or Android Studio). You'll see some
 your_project/
 ├── lib/                    ← All your Dart code lives here
 ├── test/                   ← Unit and widget tests
-├── integration_test/       ← Patrol integration tests
 ├── assets/                 ← Images, fonts, SVGs
 ├── docs/                   ← You're reading this right now
 ├── pubspec.yaml            ← Dependencies and project config
@@ -133,7 +132,6 @@ core/
     ├── state_handlers/ ← The magic: auto-manages loading/error/success for your BLoCs
     │   ├── data/       ← BasicDataHandler, FilteredDataHandler
     │   └── list/       ← BasicListHandler, PaginatedListHandler, FullListHandler
-    ├── test_utils/     ← Base classes and helpers for Patrol integration tests
     └── toast/          ← Toast notification system
 ```
 

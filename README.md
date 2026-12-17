@@ -7,8 +7,8 @@
 <p align="center">
   <a href="https://pub.dev/packages/sg_cli"><img src="https://img.shields.io/pub/v/sg_cli.svg" alt="pub.dev" /></a>
   <a href="https://pub.dev/packages/sg_cli/score"><img src="https://img.shields.io/pub/points/sg_cli" alt="pub points" /></a>
-  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.41.1+-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
-  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.11.0+-0175C2?logo=dart&logoColor=white" alt="Dart" /></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.50.0+-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.14.0+-0175C2?logo=dart&logoColor=white" alt="Dart" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
 </p>
 
@@ -243,8 +243,8 @@ Version is configured in `sg_cli.yaml` at your project root after `sg init`.
 
 | | Minimum |
 |---|---|
-| Dart SDK | `^3.11.0` |
-| Flutter SDK | `^3.41.1` |
+| Dart SDK | `^3.14.0` |
+| Flutter SDK | `^3.50.0` |
 | Firebase CLI | Only needed for `setup_firebase` |
 | FlutterFire CLI | Only needed for `setup_firebase` |
 

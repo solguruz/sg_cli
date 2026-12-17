@@ -1,5 +1,5 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/theme/text_style/app_text_styles.dart';
@@ -69,6 +69,20 @@ class CommonDropDownWidget<T> extends StatefulWidget {
 }
 
 class _CommonDropDownWidgetState<T> extends State<CommonDropDownWidget<T>> {
+  late final ValueNotifier<T?> _selectedValue = ValueNotifier<T?>(widget.value);
+
+  @override
+  void didUpdateWidget(covariant CommonDropDownWidget<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) _selectedValue.value = widget.value;
+  }
+
+  @override
+  void dispose() {
+    _selectedValue.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -84,7 +98,7 @@ class _CommonDropDownWidgetState<T> extends State<CommonDropDownWidget<T>> {
   Widget get dropDownWidget => Tapper(
     onTap: widget.onTap,
     child: DropdownButtonFormField2<T>(
-      value: widget.value,
+      valueListenable: _selectedValue,
       isExpanded: true,
       dropdownStyleData: DropdownStyleData(
         elevation: 16,
@@ -105,7 +119,6 @@ class _CommonDropDownWidgetState<T> extends State<CommonDropDownWidget<T>> {
       ),
       menuItemStyleData: const MenuItemStyleData(
         padding: EdgeInsets.zero,
-        height: 56,
       ),
       autofocus: widget.autofocus,
       decoration: InputDecoration(
@@ -146,6 +159,7 @@ class _CommonDropDownWidgetState<T> extends State<CommonDropDownWidget<T>> {
       validator: widget.isRequired ? widget.validator : null,
       onChanged: (T? newValue) {
         if (newValue != null) {
+          _selectedValue.value = newValue;
           widget.onChanged?.call(newValue);
         }
       },
@@ -158,10 +172,11 @@ class _CommonDropDownWidgetState<T> extends State<CommonDropDownWidget<T>> {
           );
         }).toList();
       },
-      items: widget.items.map<DropdownMenuItem<T>>((T value) {
+      items: widget.items.map<DropdownItem<T>>((T value) {
         final isSelected = widget.value == value;
-        return DropdownMenuItem<T>(
+        return DropdownItem<T>(
           value: value,
+          height: 56,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(

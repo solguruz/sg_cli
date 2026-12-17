@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/local_storage/local_storage.dart';
 import 'package:max_arch/core/localization/translations.dart';
 import 'package:max_arch/core/utils/console_print.dart';

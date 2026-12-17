@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/theme/styling/app_colors.dart';
 import 'package:max_arch/core/theme/styling/input_decorations.dart';
 import 'package:max_arch/core/utils/custom_ios_transition.dart';

@@ -6,7 +6,7 @@
 
 ```bash
 # Activate the CLI globally
-dart pub global activate --source path /path/to/sg_cli
+dart pub global activate sg_cli
 ```
 
 ## 🚀 All Commands

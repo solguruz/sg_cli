@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' hide State;
+import 'package:material_ui/material_ui.dart' hide State;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:max_arch/app/app_routes/route_arguments.dart';
 import 'package:max_arch/core/models/view_states/view_state.dart';

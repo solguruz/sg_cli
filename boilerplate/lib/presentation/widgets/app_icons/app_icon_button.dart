@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/presentation/widgets/app_icons/app_icon.dart';
 
 class AppIconButton extends StatelessWidget {

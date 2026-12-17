@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/app/app_state.dart';
 import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/theme/text_style/app_text_styles.dart';
