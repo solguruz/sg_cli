@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/models/animated_tab_item_model.dart';
 import 'package:max_arch/core/theme/text_style/app_text_styles.dart';

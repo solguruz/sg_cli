@@ -40,25 +40,22 @@ void _initProject() {
     // Step 4: Copy test directory
     _copyTests();
 
-    // Step 5: Copy integration_test directory
-    _copyIntegrationTests();
-
-    // Step 6: Copy docs directory
+    // Step 5: Copy docs directory
     _copyDocs();
 
-    // Step 7: Setup Patrol native configuration
-    _setupPatrolNative();
-
-    // Step 8: Replace package names in all .dart files
+    // Step 6: Replace package names in all .dart files
     _updatePackageReferences();
 
-    // Step 9: Replace pubspec.yaml with complete configuration
+    // Step 7: Replace pubspec.yaml with complete configuration
     _updatePubspecDependencies();
 
-    // Step 10: Copy other configuration files
+    // Step 8: Copy other configuration files
     _generateConfigFiles();
 
-    // Step 11: Run flutter pub get automatically
+    // Step 9: Set android compile sdk
+    _setAndroidCompileSdk();
+
+    // Step 10: Run flutter pub get automatically
     _runPubGet();
 
     ConsoleLogger.blank();
@@ -94,12 +91,6 @@ void _deleteExistingFiles() {
     testDir.deleteSync(recursive: true);
   }
 
-  // Delete integration_test folder
-  final integrationTestDir = Directory('integration_test');
-  if (integrationTestDir.existsSync()) {
-    integrationTestDir.deleteSync(recursive: true);
-  }
-
   // Delete docs folder
   final docsDir = Directory('docs');
   if (docsDir.existsSync()) {
@@ -111,6 +102,14 @@ void _deleteExistingFiles() {
   if (analysisFile.existsSync()) {
     analysisFile.deleteSync();
   }
+}
+
+void _setAndroidCompileSdk() {
+  final gradleFile = File('android/app/build.gradle.kts');
+  if (!gradleFile.existsSync()) return;
+
+  final content = gradleFile.readAsStringSync();
+  gradleFile.writeAsStringSync(content.replaceFirst('compileSdk = flutter.compileSdkVersion', 'compileSdk = 37'));
 }
 
 void _generateCoreArchitecture() {
@@ -177,43 +176,15 @@ void _updatePubspecDependencies() {
   final projectName = _extractProjectName(currentLines);
   final projectDescription = _extractProjectDescription(currentLines);
 
-  // Extract app label and package ID for patrol configuration
-  final appLabel = _getAppLabel();
-  final packageId = _getBasePackageId();
-
-  // Read boilerplate and replace name/description/patrol config
+  // Read boilerplate and replace name/description
   final boilerplateLines = boilerplateContent.split('\n');
   final updatedLines = <String>[];
-
-  bool inPatrolSection = false;
 
   for (final line in boilerplateLines) {
     if (line.startsWith('name:')) {
       updatedLines.add('name: $projectName');
     } else if (line.startsWith('description:')) {
       updatedLines.add('description: "$projectDescription"');
-    } else if (line.trim().startsWith('patrol:')) {
-      // Entering patrol section
-      inPatrolSection = true;
-      updatedLines.add(line);
-    } else if (inPatrolSection) {
-      // Replace patrol configuration values while preserving indentation
-      if (line.contains('app_name:')) {
-        final indent = line.substring(0, line.indexOf('app_name:'));
-        updatedLines.add('${indent}app_name: $appLabel');
-      } else if (line.contains('package_name:')) {
-        final indent = line.substring(0, line.indexOf('package_name:'));
-        updatedLines.add('${indent}package_name: $packageId');
-      } else if (line.contains('bundle_id:')) {
-        final indent = line.substring(0, line.indexOf('bundle_id:'));
-        updatedLines.add('${indent}bundle_id: $packageId');
-      } else {
-        updatedLines.add(line);
-        // Exit patrol section if we hit a line that's not indented or starts a new section
-        if (line.trim().isNotEmpty && !line.startsWith(' ') && !line.startsWith('\t')) {
-          inPatrolSection = false;
-        }
-      }
     } else {
       updatedLines.add(line);
     }
@@ -221,7 +192,6 @@ void _updatePubspecDependencies() {
 
   currentPubspec.writeAsStringSync(updatedLines.join('\n'));
   ConsoleLogger.success('Updated pubspec.yaml with dependencies, assets, and flutter config');
-  ConsoleLogger.success('Configured Patrol with app: $appLabel, package: $packageId');
 }
 
 void _copyAssets() {
@@ -256,36 +226,6 @@ void _copyTests() {
     if (filesUpdated > 0) {
       ConsoleLogger.success('Updated package references in $filesUpdated test files');
     }
-  }
-}
-
-void _copyIntegrationTests() {
-  ConsoleLogger.raw('🧪  Copying integration tests...');
-
-  final integrationTestsSource = Directory('${_getBoilerplatePath()}/integration_test');
-  final integrationTestsTarget = Directory('integration_test');
-
-  if (integrationTestsSource.existsSync()) {
-    _copyDirectory(integrationTestsSource, integrationTestsTarget);
-
-    final testFiles = _findDartFiles(integrationTestsTarget);
-    int filesUpdated = 0;
-
-    for (final file in testFiles) {
-      final content = file.readAsStringSync();
-      final updatedContent = content.replaceAll('package:max_arch', 'package:$_moduleName');
-
-      if (content != updatedContent) {
-        file.writeAsStringSync(updatedContent);
-        filesUpdated++;
-      }
-    }
-
-    if (filesUpdated > 0) {
-      ConsoleLogger.success('Updated package references in $filesUpdated integration test files');
-    }
-  } else {
-    ConsoleLogger.warning('Integration test directory not found in boilerplate');
   }
 }
 

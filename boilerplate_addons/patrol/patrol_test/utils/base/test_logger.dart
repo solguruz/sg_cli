@@ -1,4 +1,5 @@
-import 'package:max_arch/core/utils/test_utils/base/test_result.dart';
+// ignore_for_file: avoid_print
+import 'test_result.dart';
 
 /// Test logger utility for minimal, critical-only logging
 /// Only logs success and errors - no verbose progress/status messages

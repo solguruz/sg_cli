@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/utils/extensions.dart';
 import 'package:max_arch/presentation/widgets/back_button.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/constants/constants.dart';
 import 'package:max_arch/core/enums/process_state.dart';
 import 'package:max_arch/core/models/filter_model.dart';

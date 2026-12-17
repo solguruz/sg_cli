@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/core/theme/text_style/app_text_styles.dart';
 import 'package:max_arch/core/utils/extensions.dart';
 import 'package:sms_autodetect/sms_autodetect.dart';

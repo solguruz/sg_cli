@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/app/app_routes/app_route_config.dart';
 import 'package:max_arch/app/app_routes/route_arguments.dart';
 import 'package:max_arch/core/utils/bloc/bloc_route_provider.dart';

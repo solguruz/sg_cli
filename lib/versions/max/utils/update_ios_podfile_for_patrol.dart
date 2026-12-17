@@ -197,24 +197,23 @@ String _getIndent(String line) {
 }
 
 void _printIOSManualSteps() {
+  final steps = [
+    'Open ios/Runner.xcworkspace in Xcode',
+    'File > New > Target... > UI Testing Bundle — Product Name: RunnerUITests, Target to be Tested: Runner, Language: Objective-C',
+    'Delete RunnerUITestsLaunchTests.m (Move to Trash); keep the RunnerUITests.m sg_cli generated',
+    'RunnerUITests > Build Settings: iOS Deployment Target same as Runner (13.0+), User Script Sandboxing = No',
+    'Project > Info: give RunnerUITests the same Configuration Set as Runner for every build configuration',
+    'RunnerUITests > Build Phases: add Run Script "xcode_backend build" (before Compile Sources) and "xcode_backend embed_and_thin" (last):',
+    '   /bin/sh "\$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" build',
+    '   /bin/sh "\$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" embed_and_thin',
+    'Edit every scheme > Test: disable "Execute in parallel" for RunnerUITests',
+    'cd ios && pod install --repo-update',
+  ];
   print('');
-  print('${ConsoleSymbols.info}  ========================================');
-  print('${ConsoleSymbols.info}  iOS MANUAL STEPS REQUIRED:');
-  print('${ConsoleSymbols.info}  ========================================');
-  print('');
-  print('${ConsoleSymbols.info}  1. Open ios/Runner.xcworkspace in Xcode');
-  print('${ConsoleSymbols.info}  2. File > New > Target... > UI Testing Bundle');
-  print('${ConsoleSymbols.info}  3. Product Name: RunnerUITests');
-  print('${ConsoleSymbols.info}  4. Target to be Tested: Runner');
-  print('${ConsoleSymbols.info}  5. Language: Objective-C');
-  print('${ConsoleSymbols.info}  6. Delete RunnerUITestsLaunchTests.m (Move to Trash)');
-  print('${ConsoleSymbols.info}  7. Set iOS Deployment Target same as Runner (11.0+)');
-  print('${ConsoleSymbols.info}  8. Add Build Phases: xcode_backend build & embed_and_thin');
-  print('${ConsoleSymbols.info}  9. Disable "Parallel execution" in scheme settings');
-  print('${ConsoleSymbols.info}  10. Set "User Script Sandboxing" to "No"');
-  print('');
-  print('${ConsoleSymbols.info}  For detailed instructions, see:');
-  print('${ConsoleSymbols.info}  https://patrol.leancode.co/getting-started');
-  print('${ConsoleSymbols.info}  ========================================');
+  print('${ConsoleSymbols.warning}  iOS: finish these steps in Xcode (could not automate them):');
+  for (var i = 0; i < steps.length; i++) {
+    print('${ConsoleSymbols.info}  ${steps[i].startsWith('   ') ? steps[i] : '${i + 1}. ${steps[i]}'}');
+  }
+  print('${ConsoleSymbols.info}  Guide: https://patrol.leancode.co/documentation#ios-setup');
   print('');
 }

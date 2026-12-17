@@ -9,7 +9,7 @@ class FullListHandler<I, F extends FilterModel> {
   /// FULL LIST HANDLER - List with all features (pagination, search, filter)
   ///
   /// < ItemType, FilterType >
-  const FullListHandler({
+  FullListHandler({
     required this.bloc,
     required this.getViewState,
     required this.updateViewState,
@@ -23,28 +23,39 @@ class FullListHandler<I, F extends FilterModel> {
   final Future<ListResponse<I>> Function() repositoryCall;
   final dynamic Function() loadMoreEvent;
 
+  late final int? _pageSize = getViewState().paginationData?.limit;
+
   Future<void> load({bool isRefresh = false, bool isSilent = false}) async {
     if (bloc.isClosed) return;
 
     // backup used if using silentRefresh
     final backedUpState = getViewState();
+    final pageSize = _pageSize;
+    final loaded = backedUpState.items.length;
 
-    if (isRefresh) backedUpState.searchController?.clear();
+    if (isRefresh && !isSilent) backedUpState.searchController?.clear();
 
     updateViewState(
       backedUpState.copyWith(
         state: isSilent ? null : ProcessState.loading,
-        paginationData: isRefresh ? PaginationData.initial(limit: isSilent ? backedUpState.items.length : backedUpState.paginationData?.limit) : null,
+        paginationData: isRefresh ? PaginationData.initial(limit: isSilent && loaded > 0 ? loaded : pageSize) : null,
         isLoadingMore: false,
-        items: const [],
+        items: isSilent ? null : const [],
       ),
     );
 
+    final requested = getViewState().filter;
     final response = await repositoryCall();
 
     if (bloc.isClosed) return;
+    if (getViewState().filter != requested) return;
 
     if (response.hasError) {
+      if (isSilent) {
+        updateViewState(backedUpState);
+        return;
+      }
+
       updateViewState(
         getViewState().copyWith(
           state: ProcessState.error,
@@ -65,7 +76,12 @@ class FullListHandler<I, F extends FilterModel> {
         state: ProcessState.success,
         items: newItems,
         isLoadingMore: false,
-        paginationData: paginationData.copyWith(limit: isSilent ? backedUpState.paginationData?.limit : null),
+        paginationData: isSilent && pageSize != null
+            ? paginationData.copyWith(
+                limit: pageSize,
+                offset: newItems.length - pageSize,
+              )
+            : paginationData,
       ),
     );
   }
@@ -75,9 +91,11 @@ class FullListHandler<I, F extends FilterModel> {
 
     updateViewState(getViewState().copyWith(isLoadingMore: true));
 
+    final requested = getViewState().filter;
     final response = await repositoryCall();
 
     if (bloc.isClosed) return;
+    if (getViewState().filter != requested) return;
 
     if (response.hasError) {
       Future.delayed(const Duration(seconds: 1), () => bloc.add(loadMoreEvent()));
@@ -114,7 +132,12 @@ class FullListHandler<I, F extends FilterModel> {
     if (bloc.isClosed) return;
     final currentState = getViewState();
 
-    updateViewState(currentState.copyWith(filter: newFilter));
+    updateViewState(
+      currentState.copyWith(
+        filter: newFilter,
+        paginationData: PaginationData.initial(limit: _pageSize),
+      ),
+    );
     await load();
   }
 
@@ -122,7 +145,12 @@ class FullListHandler<I, F extends FilterModel> {
     if (bloc.isClosed) return;
     final currentState = getViewState();
 
-    updateViewState(currentState.copyWith(filter: currentState.filter.clear() as F));
+    updateViewState(
+      currentState.copyWith(
+        filter: currentState.filter.clear() as F,
+        paginationData: PaginationData.initial(limit: _pageSize),
+      ),
+    );
     await load();
   }
 

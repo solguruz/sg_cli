@@ -38,6 +38,11 @@ class BasicListHandler<I> {
 
     if (bloc.isClosed) return;
 
+    if (response.hasError && isSilent) {
+      updateViewState(backedUpState);
+      return;
+    }
+
     if (response.hasError) {
       updateViewState(
         getViewState().copyWith(

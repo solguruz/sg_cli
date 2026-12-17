@@ -1,5 +1,5 @@
 import 'package:fl_country_code_picker/fl_country_code_picker.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:max_arch/core/constants/app_strings.dart';
 import 'package:max_arch/core/constants/regex.dart';
 import 'package:max_arch/core/utils/extensions.dart';

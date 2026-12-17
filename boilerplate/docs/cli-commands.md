@@ -6,7 +6,7 @@
 
 ```bash
 # Activate the CLI globally
-dart pub global activate --source path /path/to/sg_cli
+dart pub global activate sg_cli
 ```
 
 ## 🚀 All Commands
@@ -23,6 +23,7 @@ dart pub global activate --source path /path/to/sg_cli
 | `sg setup_flavors` | Setup dev/staging/prod flavors |
 | `sg setup_deeplink` | Setup deep linking |
 | `sg setup_firebase` | Setup Firebase (auto via FlutterFire CLI) |
+| `sg setup_patrol` | Add Patrol integration testing |
 | `sg setup_firebase_manual` | Setup Firebase (manual config) |
 
 ---
@@ -201,6 +202,26 @@ sg setup_firebase_manual
 ```
 
 This copies config files manually instead of using FlutterFire.
+
+---
+
+## 🧪 `sg setup_patrol`
+
+Adds Patrol integration testing. Not part of `sg init`.
+
+```bash
+sg setup_patrol
+flutter pub global activate patrol_cli
+patrol test
+```
+
+**What it configures:**
+- `patrol_test/` with a launch test, `BasePatrolTest` and UI helpers
+- `patrol` dev dependency + `patrol:` section in `pubspec.yaml`
+- Android: `MainActivityTest.java`, `PatrolJUnitRunner`, Android Test Orchestrator
+- iOS: `RunnerUITests` target, build phases, schemes, `Podfile`, `pod install`
+
+Safe to run again. See [Testing](testing.md).
 
 ---
 

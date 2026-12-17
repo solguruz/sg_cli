@@ -25,8 +25,8 @@ After completing these 6 guides, you'll be ready to build features independently
 
 | Tool | Minimum Version |
 |------|----------------|
-| Flutter SDK | `^3.41.1` |
-| Dart SDK | `^3.11.0` |
+| Flutter SDK | `^3.50.0` |
+| Dart SDK | `^3.14.0` |
 | Android Studio / VS Code | Latest stable |
 | Xcode (macOS only) | Latest stable |
 | CocoaPods (macOS only) | Latest stable |
@@ -88,11 +88,12 @@ This project supports multiple environments. Configure them in [`lib/environment
 # Run unit/widget tests
 flutter test
 
-# Run Patrol integration tests
+# Optional: add Patrol integration tests
+sg setup_patrol
 patrol test
 ```
 
-> 📖 See [Testing Guide](docs/testing.md) and [Patrol Android Setup](PATROL_ANDROID_SETUP.md) for integration test configuration.
+> 📖 See [Testing Guide](docs/testing.md) for widget, unit and Patrol tests.
 
 ---
 
@@ -200,7 +201,7 @@ See [`docs/how-to/`](docs/how-to/) for task-based guides on screens, bottom shee
 | [Localization](docs/localization.md) | Multi-language support |
 | [App Settings](docs/app-settings.md) | App initialization and configuration |
 | [Environments](docs/environments.md) | Dev/staging/prod configuration |
-| [Testing](docs/testing.md) | Patrol integration testing |
+| [Testing](docs/testing.md) | Widget, unit and Patrol testing |
 | [CLI Commands](docs/cli-commands.md) | Full SG CLI reference |
 
 ---
@@ -247,7 +248,7 @@ sg create event <event_name> in <bloc_name>
 | `sign_in_with_apple` | Apple authentication |
 | `sizer` | Responsive sizing |
 | `flutter_svg` | SVG image rendering |
-| `patrol` | Integration testing |
+| `material_ui` / `cupertino_ui` | Material & Cupertino widgets (decoupled from the Flutter SDK since 3.47) |
 
 ---
 

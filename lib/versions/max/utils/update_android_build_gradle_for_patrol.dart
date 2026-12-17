@@ -229,13 +229,12 @@ String _addTestDependency(String content, {required bool isKotlin}) {
   final match = dependenciesPattern.firstMatch(content);
   
   if (match == null) {
-    // No dependencies block, add one at the end before closing brace
-    final lastBraceIndex = content.lastIndexOf('}');
+    // No dependencies block, add one at the end of the file
     final dependencyBlock = isKotlin
-        ? '\n\ndependencies {\n    androidTestUtil("androidx.test:orchestrator:1.4.2")\n}\n'
-        : '\n\ndependencies {\n    androidTestUtil "androidx.test:orchestrator:1.4.2"\n}\n';
-    
-    return content.substring(0, lastBraceIndex) + dependencyBlock + content.substring(lastBraceIndex);
+        ? '\n\ndependencies {\n    androidTestUtil("androidx.test:orchestrator:1.5.1")\n}\n'
+        : '\n\ndependencies {\n    androidTestUtil "androidx.test:orchestrator:1.5.1"\n}\n';
+
+    return content.trimRight() + dependencyBlock;
   }
   
   // Find the closing brace of dependencies block
@@ -256,8 +255,8 @@ String _addTestDependency(String content, {required bool isKotlin}) {
   
   // Prepare the dependency line
   final dependencyLine = isKotlin
-      ? '    androidTestUtil("androidx.test:orchestrator:1.4.2")\n'
-      : '    androidTestUtil "androidx.test:orchestrator:1.4.2"\n';
+      ? '    androidTestUtil("androidx.test:orchestrator:1.5.1")\n'
+      : '    androidTestUtil "androidx.test:orchestrator:1.5.1"\n';
   
   // Insert before the closing brace
   return content.substring(0, endIndex) + dependencyLine + content.substring(endIndex);

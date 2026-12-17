@@ -3,7 +3,7 @@ part of '../max.dart';
 String _generateScreenContent(String pageName) {
   String className = toPascalCase(pageName);
   return '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 $_blocImport
 import 'package:$_moduleName/presentation/widgets/appbar.dart';
 
@@ -19,7 +19,7 @@ class _${className}State extends State<${className}Screen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       appBar: CommonAppbar(title: '$className Screen'),
       body: Center(child: Text('Welcome to $className Screen!')),
     );
@@ -31,7 +31,7 @@ class _${className}State extends State<${className}Screen> {
 String _generateBottomSheetContent(String pageName) {
   String className = toPascalCase(pageName);
   return '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 $_blocImport
 
 class ${className}BottomSheet extends StatefulWidget {
@@ -58,7 +58,7 @@ class _${className}State extends State<${className}BottomSheet> {
 String _generateDialogContent(String pageName) {
   String className = toPascalCase(pageName);
   return '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 $_blocImport
 
 class ${className}Dialog extends StatefulWidget {

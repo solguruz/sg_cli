@@ -1,19 +1,20 @@
 /// EXAMPLE: Login Test Helpers
 ///
 /// This is an example of how to create feature-specific test helpers
-/// using the generic test utilities from lib/test_utils/
+/// using the generic test utilities from patrol_test/utils/
 ///
 /// When creating your own test helpers:
-/// 1. Import generic utilities from package:your_app/test_utils/
+/// 1. Import generic utilities from patrol_test/utils/
 /// 2. Define feature-specific test data as constants
 /// 3. Create reusable helper methods for your feature
 /// 4. Use BasePatrolTest.runTest() for consistent test patterns
+library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:max_arch/core/constants/widget_keys.dart';
-import 'package:max_arch/core/utils/test_utils/base/base_patrol_test.dart';
-import 'package:max_arch/core/utils/test_utils/base/test_logger.dart';
-import 'package:max_arch/core/utils/test_utils/base/test_result.dart';
+import '../../utils/base/base_patrol_test.dart';
+import '../../utils/base/test_logger.dart';
+import '../../utils/base/test_result.dart';
 import 'package:patrol/patrol.dart';
 
 /// Example: Feature-specific test constants

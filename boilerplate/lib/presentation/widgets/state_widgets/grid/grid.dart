@@ -4,7 +4,7 @@
 /// Use: import 'package:max_arch/presentation/widgets/state_widgets/grid/grid.dart';
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:max_arch/core/constants/app_strings.dart';
 import 'package:max_arch/core/enums/process_state.dart';

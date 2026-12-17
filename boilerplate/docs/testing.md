@@ -1,159 +1,103 @@
 # Testing
 
-> Integration testing with Patrol in Max Architecture.
+> Widget, unit and Patrol integration tests in Max Architecture.
 
-## 🏗️ File Structure
-
-```
-integration_test/
-├── app_test.dart               # Test entry point
-└── examples/
-    └── auth/
-        ├── login_test.dart     # Login test
-        └── login_test_helpers.dart  # Test helpers
-
-core/utils/test_utils/
-├── base/
-│   ├── base_patrol_test.dart   # Base test class
-│   ├── test_constants.dart     # Test configuration
-│   ├── test_logger.dart        # Test logging
-│   └── test_result.dart        # Test result tracking
-└── shared/
-    └── ui_test_helpers.dart    # UI interaction helpers
-```
-
-## 🚀 Quick Start
-
-### Running tests:
+## 🚀 Running tests
 
 ```bash
-# Run all integration tests
-patrol test
-
-# Run specific test file
-patrol test integration_test/examples/auth/login_test.dart
-
-# Run on specific device
-patrol test --device <device-id>
+flutter test
 ```
 
-## 📝 Writing a Test
-
-### Step 1: Create test file
+`sg init` ships `test/widget_test.dart` — a smoke test that boots the app with mocked storage and checks that the initial route renders. Keep it green; it catches broken routing and initialization early.
 
 ```dart
-// integration_test/my_feature/my_feature_test.dart
-import 'package:patrol/patrol.dart';
-
 void main() {
-  patrolTest('User can view profile', ($) async {
-    // Setup
-    await $.pumpWidgetAndSettle(const MyApp());
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await LocalStorage.initialize();
+    AppSettings.init();
+    AppState.initializeRoutes();
+  });
 
-    // Navigate
-    await $.tap(find.text('Profile'));
+  testWidgets('App boots into the initial route', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Verify
-    expect(find.text('John Doe'), findsOneWidget);
+    expect(find.text('Welcome to Home Screen!'), findsOneWidget);
   });
 }
 ```
 
-### Step 2: Using BasePatrolTest
+## 🧱 Testing a screen
 
-For more structured tests:
-
-```dart
-class ProfileTest extends BasePatrolTest {
-  @override
-  Future<void> setup(PatrolTester $) async {
-    await loginAsTestUser($);
-  }
-
-  @override
-  Future<void> test(PatrolTester $) async {
-    await $.tap(find.text('Profile'));
-    expect(find.text('John Doe'), findsOneWidget);
-  }
-}
-```
-
-## 🔧 Test Helpers
-
-### UITestHelpers
+Wrap the screen in its BLoC the same way `BlocRouteProvider` does:
 
 ```dart
-// Tap and wait
-await UITestHelpers.tapAndWait($, find.text('Submit'));
-
-// Enter text
-await UITestHelpers.enterText($, find.byKey(WidgetKeys.emailField), 'test@email.com');
-
-// Scroll to find
-await UITestHelpers.scrollUntilVisible($, find.text('Load More'));
-
-// Wait for loading to complete
-await UITestHelpers.waitForLoadingComplete($);
-```
-
-### TestConstants
-
-```dart
-TestConstants.testEmail;      // Test user email
-TestConstants.testPassword;   // Test user password
-TestConstants.apiTimeout;     // API wait timeout
-```
-
-### TestLogger
-
-```dart
-TestLogger.log('Starting profile test');
-TestLogger.success('Profile loaded correctly');
-TestLogger.error('Profile image not found');
-```
-
-### TestResult
-
-```dart
-final result = TestResult();
-result.addStep('Login', passed: true);
-result.addStep('Navigate to Profile', passed: true);
-result.addStep('Verify Name', passed: false, error: 'Name mismatch');
-result.printSummary();
-```
-
-## 📝 Login Test Example
-
-```dart
-patrolTest('User can login', ($) async {
-  await $.pumpWidgetAndSettle(const MyApp());
-
-  // Find login form
-  await $.enterText(
-    find.byKey(WidgetKeys.emailField),
-    TestConstants.testEmail,
-  );
-  await $.enterText(
-    find.byKey(WidgetKeys.passwordField),
-    TestConstants.testPassword,
+testWidgets('Profile screen shows its title', (tester) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider(
+        create: (_) => ProfileBloc(),
+        child: const ProfileScreen(),
+      ),
+    ),
   );
 
-  // Tap login button
-  await $.tap(find.byKey(WidgetKeys.loginButton));
-
-  // Wait for navigation
-  await $.pumpAndSettle();
-
-  // Verify home screen
-  expect(find.text('Welcome'), findsOneWidget);
+  expect(find.text('Profile Screen'), findsOneWidget);
 });
 ```
 
-## 🤖 Android Setup
+## ⚙️ Testing state handlers
 
-See [PATROL_ANDROID_SETUP.md](../PATROL_ANDROID_SETUP.md) for detailed Android configuration.
+Handlers take the repository call as a closure, so a test can pass a fake response instead of hitting the network:
+
+```dart
+test('BasicDataHandler moves to success', () async {
+  var state = DataState<String>.initial();
+  final handler = BasicDataHandler<String>(
+    bloc: bloc, // any BaseBloc instance
+    getViewState: () => state,
+    updateViewState: (s) => state = s,
+    repositoryCall: () async => const NormalResponse(isSuccess: true, message: null, data: 'hello'),
+  );
+
+  await handler.load();
+
+  expect(state.isSuccess, isTrue);
+  expect(state.data, 'hello');
+});
+```
+
+## 🧪 Patrol integration tests
+
+Patrol is opt-in. Add it with:
+
+```bash
+sg setup_patrol
+flutter pub global activate patrol_cli
+patrol doctor
+patrol test
+```
+
+`sg setup_patrol`:
+- copies `patrol_test/` and adds `patrol` + a `patrol:` section to `pubspec.yaml`
+- **Android:** creates `MainActivityTest.java` and configures `PatrolJUnitRunner`, `clearPackageData` and the Android Test Orchestrator
+- **iOS:** creates the `RunnerUITests` target (build phases, schemes with parallel execution off), updates the `Podfile` and runs `pod install`. It uses the `xcodeproj` gem that ships with CocoaPods; without it the Xcode steps are printed instead
+
+```
+patrol_test/
+├── app_launch_test.dart            # App starts on the initial route
+├── examples/auth/
+│   ├── login_example.dart          # Rename to login_test.dart once you have a login screen
+│   └── login_test_helpers.dart
+└── utils/
+    ├── base/                       # BasePatrolTest, constants, logger, results
+    └── shared/ui_test_helpers.dart
+```
+
+Only `*_test.dart` files run. Physical iOS devices also need signing for `RunnerUITests` — see [Patrol docs](https://patrol.leancode.co/documentation/physical-ios-devices-setup).
 
 ## 📚 Related Docs
 
-- [PATROL_TEST_BOILERPLATE_README.md](../PATROL_TEST_BOILERPLATE_README.md) — Full Patrol test boilerplate guide
+- [State Handlers](state-handlers.md) — what each handler does
 - [Architecture Overview](architecture-overview.md) — Project structure

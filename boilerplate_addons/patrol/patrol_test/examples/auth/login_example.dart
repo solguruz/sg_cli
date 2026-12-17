@@ -1,6 +1,9 @@
 /// EXAMPLE: Login Integration Tests
 ///
-/// This demonstrates how to use the generic test utilities from lib/test_utils/
+/// Not picked up by `patrol test` (only `*_test.dart` files are). Once your app has a
+/// login screen with the keys from `WidgetKeys`, rename this file to `login_test.dart`.
+///
+/// This demonstrates how to use the generic test utilities from patrol_test/utils/
 /// to create integration tests for your features.
 ///
 /// Key patterns shown:
@@ -8,6 +11,7 @@
 /// - Creating feature-specific helper classes (LoginTestHelpers)
 /// - Graceful exception handling with TestResult/VerificationResult
 /// - Minimal logging with TestLogger
+library;
 
 import 'login_test_helpers.dart';
 

@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/app/app_routes/bottom_sheet_routes.dart';
 import 'package:max_arch/app/app_routes/dialog_routes.dart';
 import 'package:max_arch/app/app_routes/route_arguments.dart';
 import 'package:max_arch/app/app_routes/route_arguments_provider.dart';
 import 'package:max_arch/app/app_routes/screen_routes.dart';
+import 'package:max_arch/app/app_settings.dart';
 import 'package:max_arch/app/navigation/app_route.dart';
 import 'package:max_arch/core/theme/styling/app_colors.dart';
 import 'package:max_arch/core/utils/console_print.dart';
@@ -19,8 +22,11 @@ class AppState {
   static ModalRoute? _currentModalRoute;
 
   static void applyNewSettingsFor(BuildContext context) {
-    _currentModalRoute = ModalRoute.of(context);
-    RouteArgumentsProvider.set(_currentModalRoute?.settings.arguments as RouteArguments?);
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      _currentModalRoute = route;
+      RouteArgumentsProvider.set(_currentModalRoute?.settings.arguments as RouteArguments?);
+    }
   }
 
   static RouteArguments get currentRouteArguments => (_currentModalRoute?.settings.arguments as RouteArguments?) ?? const EmptyArguments();
@@ -39,9 +45,18 @@ class AppState {
 
   static late BuildContext appContext;
 
-  static BuildContext get currentContext => _currentModalRoute?.navigator?.context ?? appContext;
+  static NavigatorState? get currentNavigatorState => _currentModalRoute?.navigator ?? rootNavigatorKey.currentState;
 
-  static AppColors get colors => appContext.isDarkMode ? AppColors.dark() : AppColors.light();
+  static BuildContext get currentContext => _currentModalRoute?.navigator?.context ?? rootNavigatorKey.currentContext ?? appContext;
+
+  static AppColors get colors {
+    final dark = switch (AppSettings.themeMode.value) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      ThemeMode.system => PlatformDispatcher.instance.platformBrightness == Brightness.dark,
+    };
+    return dark ? AppColors.dark() : AppColors.light();
+  }
 
   /// Must required step before running the app
   static void initializeRoutes() {
@@ -55,23 +70,41 @@ class AppState {
 class _AppNavigatorObserver extends NavigatorObserver {
   @override
   void didPush(Route route, Route? previousRoute) {
+    if (route is ModalRoute) {
+      AppState._currentModalRoute = route;
+      RouteArgumentsProvider.set(route.settings.arguments as RouteArguments?);
+    }
     _print(route);
   }
 
   @override
   void didPop(Route route, Route? previousRoute) {
-    final wasNested = route.navigator != AppState.rootNavigatorKey.currentState;
-    final wasLastRoute = !(route.navigator?.canPop() ?? true);
-    final context = previousRoute?.navigator?.context ?? (wasNested && !wasLastRoute ? route.navigator?.context : AppState.currentContext);
-    if (context != null) AppState.applyNewSettingsFor(context);
+    if (previousRoute is ModalRoute) {
+      AppState._currentModalRoute = previousRoute;
+      RouteArgumentsProvider.set(previousRoute.settings.arguments as RouteArguments?);
+    } else {
+      final wasNested = route.navigator != AppState.rootNavigatorKey.currentState;
+      final wasLastRoute = !(route.navigator?.canPop() ?? true);
+      final context = previousRoute?.navigator?.context ?? (wasNested && !wasLastRoute ? route.navigator?.context : AppState.currentContext);
+      if (context != null) AppState.applyNewSettingsFor(context);
+    }
     _print(route, didPop: true);
   }
 
   @override
-  void didRemove(Route route, Route? previousRoute) {}
+  void didRemove(Route route, Route? previousRoute) {
+    if (previousRoute is ModalRoute) {
+      AppState._currentModalRoute = previousRoute;
+      RouteArgumentsProvider.set(previousRoute.settings.arguments as RouteArguments?);
+    }
+  }
 
   @override
   void didReplace({Route? newRoute, Route? oldRoute}) {
+    if (newRoute is ModalRoute) {
+      AppState._currentModalRoute = newRoute;
+      RouteArgumentsProvider.set(newRoute.settings.arguments as RouteArguments?);
+    }
     _print(newRoute);
   }
 }

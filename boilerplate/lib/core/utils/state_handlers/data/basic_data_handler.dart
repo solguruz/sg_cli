@@ -38,6 +38,13 @@ class BasicDataHandler<D> {
 
     if (bloc.isClosed) return;
 
+    if (response.hasError || response.data == null) {
+      if (isSilent) {
+        updateViewState(backedUpState);
+        return;
+      }
+    }
+
     if (response.hasError) {
       updateViewState(
         getViewState().copyWith(

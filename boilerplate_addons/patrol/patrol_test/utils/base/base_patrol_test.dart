@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:max_arch/_app_initializer.dart';
 import 'package:max_arch/app/app.dart';
-import 'package:max_arch/core/utils/test_utils/base/test_logger.dart';
-import 'package:max_arch/core/utils/test_utils/base/test_result.dart';
+import 'test_logger.dart';
+import 'test_result.dart';
 import 'package:patrol/patrol.dart';
 
 /// Base class for Patrol integration tests providing common setup and utilities
@@ -37,7 +37,6 @@ abstract class BasePatrolTest {
   ) {
     patrolTest(
       description,
-      framePolicy: framePolicy,
       ($) async {
         await initializeAndLaunchApp($);
         await testBody($);

@@ -53,7 +53,6 @@ lib/
 │       ├── state_handlers/      # ⭐ Data + List state handler helpers
 │       │   ├── data/            # BasicDataHandler, FilteredDataHandler
 │       │   └── list/            # BasicListHandler, FullListHandler, PaginatedListHandler
-│       ├── test_utils/          # Test utilities (BasePatrolTest, etc.)
 │       └── toast/               # Toast/Snackbar utilities
 │
 ├── environments/                # Dev/Staging/Production configs

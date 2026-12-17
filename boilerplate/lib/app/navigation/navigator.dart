@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:max_arch/app/app_routes/app_route_config.dart';
 import 'package:max_arch/app/app_routes/route_arguments.dart';
 import 'package:max_arch/app/app_state.dart';
@@ -11,7 +11,16 @@ class Go {
   /// Legacy way of navigating back to a specific route.
   @Deprecated("Use Navigator.popUntilWithResult instead")
   static void backToNamed<T extends Object?>(String routeName, {T? result, BuildContext? context}) {
-    Navigator.of(context ?? AppState.currentContext).popUntilWithResult<T>(
+    final state = (context != null ? Navigator.maybeOf(context) : null) ?? _navigatorStateFromScreenRoute(routeName) ?? AppState.currentNavigatorState;
+    if (state != null) {
+      state.popUntilWithResult<T>(
+        (route) => route.settings.name == routeName || route.isFirst,
+        result,
+      );
+      return;
+    }
+    final fallbackContext = context ?? AppState.currentContext;
+    Navigator.maybeOf(fallbackContext)?.popUntilWithResult<T>(
       (route) => route.settings.name == routeName || route.isFirst,
       result,
     );
@@ -25,13 +34,19 @@ class Go {
   }
 
   static void back<T extends Object?>({T? result, BuildContext? context}) {
-    Navigator.of(context ?? AppState.currentContext).maybePop(result);
+    final state = (context != null ? Navigator.maybeOf(context) : null) ?? AppState.currentNavigatorState;
+    if (state != null) {
+      state.maybePop(result);
+      return;
+    }
+    final fallbackContext = context ?? AppState.currentContext;
+    Navigator.maybeOf(fallbackContext)?.maybePop(result);
   }
 
   static void backTo<T extends Object?>(AppRouteConfig route, {T? result, BuildContext? context}) {
     final state = context?.navigatorState ?? _navigatorStateFromScreenRoute(route.routeName);
     state?.popUntilWithResult<T>(
-      (route) => route.settings.name == route.settings.name,
+      (item) => item.settings.name == route.routeName || item.isFirst,
       result,
     );
   }
@@ -73,11 +88,14 @@ class Go {
     bool showDragHandle = true,
     bool useSafeArea = true,
     bool isDismissible = true,
+    String? barrierLabel,
   }) {
-    context ??= AppState.appContext;
+    context ??= _navigatorStateFromScreenRoute(route.routeName)?.context;
+    if (context == null) return Future.value();
 
     final bottomSheetView = AppState.routes.where((element) => element.name == route.routeName).firstOrNull?.blocProvider;
     if (bottomSheetView == null) return Future.value();
+    final motionOff = MediaQuery.disableAnimationsOf(context);
     return showModalBottomSheet<T>(
       context: context,
       useSafeArea: useSafeArea,
@@ -85,6 +103,8 @@ class Go {
       isScrollControlled: true,
       enableDrag: enableDrag,
       isDismissible: isDismissible,
+      barrierLabel: barrierLabel,
+      sheetAnimationStyle: motionOff ? AnimationStyle.noAnimation : null,
       routeSettings: RouteSettings(name: route.routeName, arguments: route.arguments),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
